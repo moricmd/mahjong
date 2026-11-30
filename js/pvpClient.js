@@ -7,7 +7,7 @@ import {
   updateTableInfo,
   updateTurnIndicator
 } from "./UI.js";
-import { renderActionButtons, clearActionButtons } from "./buttonUI.js";
+import { renderActionButtons } from "./buttonUI.js";
 
 let currentState = null;  // サーバーのGameインスタンスのステートを保持する変数
 
@@ -109,10 +109,16 @@ function getAvailableActions(availableActions){
 
   if(!availableActions){
     console.log("%c[Reject: getAvailableActions] 表示できるアクションボタンがない", "color: #e44848;");
-    return;
+    return [];
   }
 
   const actions = [];
+
+  // キャンセルボタンは自身のみ表示する
+  if(availableActions.canCancelRiichi){
+    actions.push("cancel");
+    return actions;
+  }
 
   if(availableActions.canRiichi) actions.push("riichi");
   if(availableActions.canTsumo) actions.push("tsumo");
@@ -123,6 +129,53 @@ function getAvailableActions(availableActions){
 
   return actions;
 
+}
+
+
+// ----------
+// アクションボタンの押下情報を送信する
+// ----------
+function sendClickedButtonInfo(socket, state, type){
+
+  if(!state) return;
+
+  switch(type){
+
+    case "riichi":
+      socket.emit("playerRiichi");
+      break;
+
+    case "cancel":
+      socket.emit("playerCancelRiichi");
+      break;
+
+    case "tsumo":
+      socket.emit("playerTsumo");
+      break;
+
+    case "ron":
+      socket.emit("playerRon");
+      break;
+
+    case "pon":
+      socket.emit("playerPon");
+      break;
+
+    case "kan":
+      socket.emit("playerKan",{
+        candidates: state.availableActions?.kanCandidates ?? []
+      });
+      break;
+
+    case "north":
+      socket.emit("playerNorth");
+      break;
+
+    case "skip":
+      socket.emit("playerSkip");
+      break;
+
+  }
 }
 
 
@@ -152,7 +205,7 @@ function renderGameState(socket, state, viewPlayers, autoSort) {
       }
     },
     autoSort,
-    null
+    state.availableActions?.riichiCandidates ?? null
   );
 
   // 全員の手牌描画
@@ -168,9 +221,14 @@ function renderGameState(socket, state, viewPlayers, autoSort) {
   // アクションボタンの描画
   const actionType = getAvailableActions(state.availableActions);
   if(actionType.length > 0){
-    renderActionButtons(actionType);
+    renderActionButtons(actionType, (type) => {
+      sendClickedButtonInfo(socket, currentState, type)
+    });
   } else {
-    clearActionButtons();
+    const container = document.getElementById("action-buttons");
+    if(container){
+      container.innerHTML = "";
+    }
   }
 
   // ターン表示とレイアウト更新

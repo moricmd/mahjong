@@ -4,6 +4,7 @@ import { Server } from "socket.io";
 import path from "path";
 import { fileURLToPath } from "url";
 import { Game } from "./js/game.js";
+import { handleRiichi, handleCancelRiichi, handleSkip } from "./js/handler.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -109,6 +110,28 @@ io.on("connection", (socket) => {
             red
         );
     });
+
+
+    socket.on("playerRiichi", () => {
+    const session = getSessionBySocketId(socket.id); // 実際の管理変数・関数名に合わせる
+    if (!session) return;
+
+    handleRiichi(session.game, session.playerIndex);
+    });
+
+    socket.on("playerCancelRiichi", () => {
+    const session = getSessionBySocketId(socket.id);
+    if (!session) return;
+
+    handleCancelRiichi(session.game, session.playerIndex);
+    });
+
+    socket.on("playerSkip", () => {
+    const session = getSessionBySocketId(socket.id);
+    if (!session) return;
+
+    handleSkip(session.game, session.playerIndex);
+    });   
 });
 
 const PORT = process.env.PORT || 3000;

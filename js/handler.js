@@ -1,0 +1,62 @@
+// handler.js
+
+import { onRiichi, onCancelRiichi, onPon, onAnkan, onDaiminkan, onShominkan, onNorth } from "./action.js";
+
+/**
+ * 対人戦でアクションボタンを押した際、イベントハンドラを呼びサーバーに送信する
+ */
+
+// ----------
+// 立直
+// ----------
+export function handleRiichi(game, playerIndex){
+
+    if(playerIndex !== game.turn || game.state !== "Discard") return;
+
+    const p = game.players[playerIndex];
+    if(!p) return;
+
+    onRiichi(game, playerIndex);
+
+    // 立直待ち状態ならキャンセルボタンのフラグをtrueにする
+    if(p.isWaitingRiichi){
+        game.availableActionsByPlayer[playerIndex] = {
+            ...(game.availableActionsByPlayer[playerIndex]),
+            canCancelRiichi: true
+        };
+
+        game.broadcastGameState();
+    }
+}
+
+
+// ----------
+// キャンセル
+// ----------
+export function handleCancelRiichi(game, playerIndex){
+
+    if(playerIndex !== game.turn || game.state !== "Discard") return;
+
+    const p = game.players[playerIndex];
+    if(!p || !p.isWaitingRiichi) return;
+
+    onCancelRiichi(game, playerIndex);
+
+    // キャンセルボタンのフラグを消して戻る
+    game.availableActionsByPlayer[playerIndex].canCancelRiichi = false;
+    game.broadcastGameState();
+}
+
+// ----------
+// スキップ
+// ----------
+export function handleSkip(game, playerIndex){
+
+    if(playerIndex !== game.turn) return;
+
+    const p = game.players[playerIndex];
+    if(!p) return;
+
+    game.availableActionsByPlayer[playerIndex] = {};
+    game.broadcastGameState();
+}
