@@ -113,21 +113,21 @@ io.on("connection", (socket) => {
 
 
     socket.on("playerRiichi", () => {
-    const session = getSessionBySocketId(socket.id); // 実際の管理変数・関数名に合わせる
+    const session = socketSessionMap.get(socket.id);
     if (!session) return;
 
     handleRiichi(session.game, session.playerIndex);
     });
 
     socket.on("playerCancelRiichi", () => {
-    const session = getSessionBySocketId(socket.id);
+    const session = socketSessionMap.get(socket.id);
     if (!session) return;
 
     handleCancelRiichi(session.game, session.playerIndex);
     });
 
     socket.on("playerSkip", () => {
-    const session = getSessionBySocketId(socket.id);
+    const session = socketSessionMap.get(socket.id);
     if (!session) return;
 
     handleSkip(session.game, session.playerIndex);
