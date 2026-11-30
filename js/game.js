@@ -375,7 +375,6 @@ export class Game {
 
         // 表示できるアクションボタンがあるか
         const hasAction = canTsumoWin || canRiichiNow || selfCall.canKan || canNorthNow;
-
         if(hasAction){
             this.availableActionsByPlayer = {
                 [index]: {
@@ -391,11 +390,12 @@ export class Game {
             console.log(`[WaitUser: tsumoStep] プレイヤー${index}:\n${canTsumoWin ? "ツモ和了できる\n" : ""}${canRiichiNow ? "立直できる\n" : ""}${selfCall.canKan ? "カンできる\n" : ""}${canNorthNow ? "北抜きできる" : ""}`, "color: #ff4794;");
 
             this.broadcastGameState();
-            return;
-        }
 
         // 表示できるものがなければそのまま打牌へ
-        this.availableActionsByPlayer = {};
+        } else {
+            this.availableActionsByPlayer = {};
+        }
+
         this.state = "Discard";
         this.step();
     }
