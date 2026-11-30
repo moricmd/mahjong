@@ -196,6 +196,7 @@ export class Game {
                     score: p.score,
                     wind: p.wind,
                     isRiichi: p.isRiichi,
+                    isWaitingRiichi: p.isWaitingRiichi,
                     discards: p.discards,
                     melds: p.melds,
                     handCount: p.hand.length
