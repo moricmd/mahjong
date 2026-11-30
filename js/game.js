@@ -190,6 +190,7 @@ export class Game {
                 myHand: this.players[index].hand,
                 turn: this.turn,
                 state: this.state,
+                availableActions: this.availableActionsByPlayer?.[index] ?? null, 
 
                 playersInfo: this.players.map((p, i) => ({
                     score: p.score,
@@ -287,7 +288,7 @@ export class Game {
         p.draw(tile);
 
         this.turnCount++;
-        this.state = "Discard";
+        this.state = "CheckTsumo";
         this.step();
     }
 
@@ -327,7 +328,7 @@ export class Game {
             p.hand,
             lastTile,
             true,
-            this.plalyerWind,
+            this.playerWind,
             1,
             openDora,
             uraDora,
