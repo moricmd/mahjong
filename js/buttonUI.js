@@ -94,6 +94,17 @@ export function renderActionButtons(actions, handler){
     });
 }
 
+
+// ----------
+// アクションボタンの表示をリセットする
+// ----------
+export function clearActionButtons(){
+  const container = document.getElementById("action-buttons");
+  if(container){
+    container.innerHTML = "";
+  }
+}
+
 /*
   // 立直・副露ボタン
   // ===========================================================================

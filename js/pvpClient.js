@@ -7,6 +7,7 @@ import {
   updateTableInfo,
   updateTurnIndicator
 } from "./UI.js";
+import { renderActionButtons, clearActionButtons } from "./buttonUI.js";
 
 let currentState = null;  // サーバーのGameインスタンスのステートを保持する変数
 
@@ -101,6 +102,30 @@ function buildViewPlayers(state) {
   return viewPlayers;
 }
 
+// ----------
+// 表示できるアクションボタンの種類を取得する
+// ----------
+function getAvailableActions(availableActions){
+
+  if(!availableActions){
+    console.log("%c[Reject: getAvailableActions] 表示できるアクションボタンがない", "color: #e44848;");
+    return;
+  }
+
+  const actions = [];
+
+  if(availableActions.canRiichi) actions.push("riichi");
+  if(availableActions.canTsumo) actions.push("tsumo");
+  if(availableActions.canRon) actions.push("ron");
+  if(availableActions.canPon) actions.push("pon");
+  if(availableActions.canKan) actions.push("kan");
+  if(availableActions.canNorth) actions.push("north"); 
+
+  return actions;
+
+}
+
+
 /**
  * 変換済みの状態をもとに各UIコンポーネントを描画する
  */
@@ -139,6 +164,14 @@ function renderGameState(socket, state, viewPlayers, autoSort) {
     }
     renderDiscards(i, p.discards, p.position);
   });
+
+  // アクションボタンの描画
+  const actionType = getAvailableActions(state.availableActions);
+  if(actionType.length > 0){
+    renderActionButtons(actionType);
+  } else {
+    clearActionButtons();
+  }
 
   // ターン表示とレイアウト更新
   const relativeTurn = viewPlayers.findIndex(p => p.serverIndex === state.turn);
