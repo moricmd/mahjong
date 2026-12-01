@@ -386,7 +386,7 @@ export function canCallForOpponent(game, playerIndex){
   }
 
 
-  const pending = game.pendingDiscard;
+  const pending = p.pendingDiscard;
   if(!pending || !pending.discardTile){
     console.log("%c[Reject: canCallForOpponent] 捨て牌情報がセットされていない", "color: #e44848;");
     return result;
@@ -495,7 +495,7 @@ export function canPon(game, playerIndex) {
     return false;
   }
 
-  const pending = game.pendingDiscard;
+  const pending = p.pendingDiscard;
   
   if(!pending){
     console.log("%c[Reject: canPon] 捨て牌情報がセットされていない", "color: #e44848;");
@@ -535,7 +535,7 @@ export function canKan(game, playerIndex) {
         // ----------
         // 大明槓
         // ----------
-        const pending = game.pendingDiscard;
+        const pending = p.pendingDiscard;
         if(!pending){
             console.log("%c[Reject: canKan] 捨て牌情報がセットされていない", "color: #e44848;");
             return result;

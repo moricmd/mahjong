@@ -56,7 +56,6 @@ export class CPUGame {
     this.nextRoundArgs = null;  // 次局へ移る際にデータを保持する変数
     
     this.lastDiscarder = null;
-    this.pendingDiscard;  // 保留中の捨て牌（ロンや副露待ちの牌）
 
     this.pendingRonResult = null;  // 保留中のロン和了情報（ロンするか待機させるため）
 
@@ -778,7 +777,7 @@ if(this._isStepping){
     }
 
     const { discardTile, discarder } = discardResult;
-    this.pendingDiscard = { discardTile, discarder };
+    p.pendingDiscard = { discardTile, discarder };
 
     this.state = "CheckRon";
     this.scheduleStep(0);
@@ -874,7 +873,8 @@ if(this._isStepping){
   // ロン和了待ち処理
   ronStep(){
     console.log("%c[CheckRon: ronStep] 開始", "color: #4b88c2;");
-    const { discardTile, discarder } = this.pendingDiscard;
+    const discardPlayer = this.players[this.lastDiscarder];
+    const { discardTile, discarder } = discardPlayer.pendingDiscard;
     const ronResult = this.onCheckRon(discardTile, discarder);
 
     if(ronResult.isRonWin){
@@ -899,7 +899,7 @@ if(this._isStepping){
 
       console.log("%c[CheckRon: ronStep] CPUのロン和了", "color: #4b88c2;");
       this.ronPayment(ronResult);
-      this.pendingDiscard = null;
+      discardPlayer.pendingDiscard = null;
       return;
 
     }
@@ -914,13 +914,14 @@ if(this._isStepping){
   // 副露待ち処理
   callStep(){
     console.log("%c[WaitCall: callStep] 開始", "color: #4b88c2;");
-    if(!this.pendingDiscard || !this.pendingDiscard.discardTile){
+    const discardPlayer = this.players[this.lastDiscarder];
+    if(!discardPlayer.pendingDiscard || !discardPlayer.pendingDiscard.discardTile){
       console.log("%c[Reject: callStep] 捨て牌情報がないためDelayへ移行", "color: #e44848;");
       this.state = "Delay";
       this.scheduleStep(0);
       return;
     }
-    const discardTile = this.pendingDiscard.discardTile;
+    const discardTile = discardPlayer.pendingDiscard.discardTile;
 
     let canCall = false;       // 一人でも副露できるか
     let humanCanCall = false;  // 人間が副露できるか
@@ -950,7 +951,7 @@ if(this._isStepping){
     }
 
 
-    this.pendingDiscard = null;
+    discardPlayer.pendingDiscard = null;
 
     if(!canCall){
       console.log(`%c[Reject: callStep] 副露できるプレイヤーがいない`, "color: #e44848;");

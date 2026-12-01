@@ -9,6 +9,7 @@ import { onRiichi, onCancelRiichi, onPon, onKan, onAnkan, onDaiminkan, onShomink
          canRiichi, canTsumo, canRon, canCallForOpponent, canCallForMe, canNorth
         } from "./action.js";
 import { checkTenpai, isTenpaiNow, getRiichiCandidates,
+         sameTile,
          checkDiscardFuriten, missedRonFuriten
         } from "./rules.js";
 
@@ -43,7 +44,6 @@ export class Game {
         this.dealer = 0;
 
         this.lastDiscarder = null;
-        this.pendingDiscard = null;
         this.pendingRonResult = null;
 
         this.initGame();

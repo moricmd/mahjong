@@ -57,6 +57,17 @@ export class Player {
     this.northCount = 0;        // 北抜きの回数（北ドラ用）
 
     // ----------
+    // ツモ牌・捨て牌
+    // ----------
+    //
+    // ツモ和了やロン和了確認のために一時的に持たせる変数
+    //
+    // ・自分がツモった牌や捨てた牌を保持し、和了判定が終わったときに消去する
+    //
+    this.pendingDraw = null;
+    this.pendingDiscard = null;
+
+    // ----------
     // 和了フラグ
     // ----------
     this.canCallTsumo = false;
