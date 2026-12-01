@@ -439,8 +439,8 @@ export class Game {
         const p = this.players[this.turn];
 
         // 選択した牌を手牌から切り離して捨て牌に入れる
-        const [discardedTile] = p.hand.splice(tileIndex, 1);
-        p.discards.push(discardedTile);
+        const [discardTile] = p.hand.splice(tileIndex, 1);
+        p.discards.push(discardTile);
         this.lastDiscarder = this.turn;
 
         // 立直宣言時の処理
