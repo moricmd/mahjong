@@ -448,7 +448,7 @@ export class Game {
             p.isWaitingRiichi = false;
             p.isRiichi = true;
             p.riichiTurn = this.turnCount;
-            p.riichiTile = discardedTile;
+            p.riichiTile = discardTile;
 
             // 供託を支払う
             p.score -= 1000;
