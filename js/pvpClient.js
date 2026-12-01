@@ -194,7 +194,7 @@ function renderGameState(socket, state, viewPlayers, autoSort) {
 
   // 立直候補牌を取得
   const candidates = viewPlayers[0].isWaitingRiichi
-    ? (state.availableActions?.riichiCandidates ?? null)
+    ? state.availableActions.riichiCandidates
     : null;
 
   // 自分の手牌描画と打牌送信

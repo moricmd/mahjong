@@ -390,12 +390,12 @@ export class Game {
 
             console.log(`[WaitUser: tsumoStep] プレイヤー${index}:\n${canTsumoWin ? "ツモ和了できる\n" : ""}${canRiichiNow ? "立直できる\n" : ""}${selfCall.canKan ? "カンできる\n" : ""}${canNorthNow ? "北抜きできる" : ""}`, "color: #ff4794;");
 
-            this.broadcastGameState();
-
         // 表示できるものがなければそのまま打牌へ
         } else {
             this.availableActionsByPlayer = {};
         }
+
+        this.broadcastGameState();
 
         this.state = "Discard";
         this.step();
@@ -408,7 +408,14 @@ export class Game {
         if(this.state !== "Discard"){
             console.log("%c[Reject: discardStep] 打牌できるタイミングではない", "color: #e44848;");
             return;
-        } 
+        }
+
+        const p = this.players[this.turn];
+
+        // 立直者はツモ切りする
+        if(p.isRiichi && tileIndex === null){
+            tileIndex = p.hand.length - 1;
+        }
 
         // 一度Discardステートに入り、returnして打牌選択を待つ
         if(tileIndex === null){
@@ -419,6 +426,10 @@ export class Game {
 
         // 捨てる牌が選択されたなら打牌する
         this.onDiscard(tileIndex);
+
+        // 必ず捨て牌を描画させてから次のステートへ
+        this.broadcastGameState();
+
         this.state = "NextTurn";
         this.step();
     }
@@ -426,9 +437,40 @@ export class Game {
     onDiscard(tileIndex){
 
         const p = this.players[this.turn];
+
+        // 選択した牌を手牌から切り離して捨て牌に入れる
         const [discardedTile] = p.hand.splice(tileIndex, 1);
         p.discards.push(discardedTile);
         this.lastDiscarder = this.turn;
+
+        // 立直宣言時の処理
+        if(p.isWaitingRiichi){
+            p.isWaitingRiichi = false;
+            p.isRiichi = true;
+            p.riichiTurn = this.turnCount;
+            p.riichiTile = discardedTile;
+
+            // 供託を支払う
+            p.score -= 1000;
+            this.kyotaku += 1;
+
+            p.isIppatsu = true;
+
+            if(this.turnCount === 1 && this.canDoubleRiichi){
+                p.isDoubleRiichi = true;
+            }
+        }
+
+        this.sortHand(this.turn);
+
+        // 捨て牌によるフリテンを確認
+        isTenpaiNow(this, this.turn);
+        checkDiscardFuriten(this, this.turn);
+
+        return {
+            discardTile,
+            discarder: this.turn
+        };
     }
 
 
