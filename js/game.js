@@ -250,7 +250,7 @@ export class Game {
                 break;
 
             case "CheckDiscardTile":
-                this.ronStep();
+                this.checkDiscardTileStep();
                 break;
 
             case "WaitCall":
@@ -406,6 +406,51 @@ export class Game {
     // ----------
     // Discard
     // ----------
+    onDiscard(tileIndex){
+
+        const p = this.players[this.turn];
+
+        // 選択した牌を手牌から切り離して捨て牌に入れる
+        const [discardTile] = p.hand.splice(tileIndex, 1);
+        p.discards.push(discardTile);
+        this.lastDiscarder = this.turn;
+
+        // 立直宣言時の処理
+        if(p.isWaitingRiichi){
+            p.isWaitingRiichi = false;
+            p.isRiichi = true;
+            p.riichiTurn = this.turnCount;
+            p.riichiTile = discardTile;
+
+            // 供託を支払う
+            p.score -= 1000;
+            this.kyotaku += 1;
+
+            p.isIppatsu = true;
+
+            if(this.turnCount === 1 && this.canDoubleRiichi){
+                p.isDoubleRiichi = true;
+            }
+        }
+
+        // 打牌後の手配で並び替える
+        this.sortHand(this.turn);
+
+
+        // 捨て牌情報を保存
+        const discardInfo = {
+            discardTile,
+            discarderIndex: this.turn
+        };
+        p.pendingDiscard = discardInfo;
+
+        // 捨て牌によるフリテンを確認
+        isTenpaiNow(this, this.turn);
+        checkDiscardFuriten(this, this.turn);
+
+        return discardInfo;
+    }
+
     discardStep(tileIndex = null){
         if(this.state !== "Discard"){
             console.log("%c[Reject: discardStep] 打牌できるタイミングではない", "color: #e44848;");
@@ -436,44 +481,6 @@ export class Game {
         this.step();
     }
 
-    onDiscard(tileIndex){
-
-        const p = this.players[this.turn];
-
-        // 選択した牌を手牌から切り離して捨て牌に入れる
-        const [discardTile] = p.hand.splice(tileIndex, 1);
-        p.discards.push(discardTile);
-        this.lastDiscarder = this.turn;
-
-        // 立直宣言時の処理
-        if(p.isWaitingRiichi){
-            p.isWaitingRiichi = false;
-            p.isRiichi = true;
-            p.riichiTurn = this.turnCount;
-            p.riichiTile = discardTile;
-
-            // 供託を支払う
-            p.score -= 1000;
-            this.kyotaku += 1;
-
-            p.isIppatsu = true;
-
-            if(this.turnCount === 1 && this.canDoubleRiichi){
-                p.isDoubleRiichi = true;
-            }
-        }
-
-        this.sortHand(this.turn);
-
-        // 捨て牌によるフリテンを確認
-        isTenpaiNow(this, this.turn);
-        checkDiscardFuriten(this, this.turn);
-
-        return {
-            discardTile,
-            discarder: this.turn
-        };
-    }
 
     // ----------
     // CheckDiscardTile
@@ -557,8 +564,8 @@ export class Game {
         });
 
         // 捨て牌でロンできるプレイヤーがいるか判定
-        const { discardTile, discarder } = pending;
-        const ronResult = this.onCheckDiscardTile(discardTile, discarder);
+        const { discardTile, discarderIndex } = pending;
+        const ronResult = this.onCheckDiscardTile(discardTile, discarderIndex);
 
         if(ronResult.isRonWin){
 
@@ -578,7 +585,7 @@ export class Game {
         // ポン・大明槓可能かを判定
         for(let i = 0; i < this.players.length ; i++){
 
-            if(i === discarder) continue;
+            if(i === discarderIndex) continue;
 
             const callData = canCallForOpponent(this, i);
             if(callData.canPon || callData.canKan){
@@ -588,6 +595,11 @@ export class Game {
                 this.availableActionsByPlayer[i].callTile = callData.tile;
             }
         }
+
+        this.state = "WaitCall";
+        this.broadcastGameState();
+
+        console.log("%c[WaitUser: checkDiscardTileStep] ロン・ポン・カン・北抜き待ち", "color: #ff4794;");
     }
 
     // ----------
