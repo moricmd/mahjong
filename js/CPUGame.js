@@ -356,8 +356,8 @@ if(this._isStepping){
       this.onDraw();
       break;
 
-    case "CheckTsumo":
-      this.tsumoStep();
+    case "CheckDrawTile":
+      this.checkDrawTileStep();
       break;
 
     case "Discard":
@@ -491,23 +491,23 @@ if(this._isStepping){
       console.log("%c[onDraw] 同巡フリテンを解除", "color: #4b88c2;");
     }
 
-    this.state = "CheckTsumo";
+    this.state = "CheckDrawTile";
     this.scheduleStep(0);
   }
 
 
   // -------------------------
-  // CheckTsumo
+  // CheckDrawTile
   // -------------------------
   // ツモ和了判定
-  onCheckTsumo(){
-    console.log(`%c[CheckTsumo: onCheckTsumo] 開始\nプレイヤー${this.turn}の手番`, "color: #4b88c2;");
+  onCheckDrawTile(){
+    console.log(`%c[CheckDrawTile: onCheckDrawTile] 開始\nプレイヤー${this.turn}の手番`, "color: #4b88c2;");
 
     const p = this.players[this.turn];
 
     const lastTile = p.hand[p.hand.length - 1];
 
-    console.log(`%c[CheckTsumo: onCheckTsumo] 牌をツモった\n\nツモ牌: ${JSON.stringify(lastTile)}\n待ち牌: ${JSON.stringify(p.waitingTiles)}`, "color: #4b88c2;");
+    console.log(`%c[CheckDrawTile: onCheckDrawTile] 牌をツモった\n\nツモ牌: ${JSON.stringify(lastTile)}\n待ち牌: ${JSON.stringify(p.waitingTiles)}`, "color: #4b88c2;");
 
     // ツモ牌が待ち牌であるか
     const isWaitingTiles = p.isTenpai && 
@@ -526,7 +526,7 @@ if(this._isStepping){
     }
 
     if(!isWaitingTiles){
-      console.log("%c[Reject: onCheckTsumo] ツモ牌は待ち牌ではない", "color: #e44848;");
+      console.log("%c[Reject: onCheckDrawTile] ツモ牌は待ち牌ではない", "color: #e44848;");
       return resultList;
     }
 
@@ -552,7 +552,7 @@ if(this._isStepping){
     }
 
     if(yakuResult.han <= 0){
-      console.log("%c[Reject: onCheckTsumo] ツモ和了していない", "color: #e44848;");
+      console.log("%c[Reject: onCheckDrawTile] ツモ和了していない", "color: #e44848;");
       return resultList;
     }
 
@@ -567,11 +567,11 @@ if(this._isStepping){
   }
 
   // ツモ処理
-  tsumoStep(){
-    console.log("%c[CheckTsumo: tsumoStep] 開始", "color: #4b88c2;");
+  checkDrawTileStep(){
+    console.log("%c[CheckDrawTile: checkDrawTileStep] 開始", "color: #4b88c2;");
 
     const p = this.players[this.turn];
-    const tsumoResult = this.onCheckTsumo();
+    const tsumoResult = this.onCheckDrawTile();
 
 
     // ツモ和了した場合
@@ -581,19 +581,19 @@ if(this._isStepping){
 
       if(p.isCPU){
         // CPUは自動和了
-        console.log(`%c[CheckTsumo: tsumoStep] CPU（プレイヤー${tsumoResult.winnerIndex}）がツモ和了`, "color: #4b88c2;");
+        console.log(`%c[CheckDrawTile: checkDrawTileStep] CPU（プレイヤー${tsumoResult.winnerIndex}）がツモ和了`, "color: #4b88c2;");
         this.tsumoPayment(tsumoResult);
         return;
       }
 
       // ユーザーならツモボタンを出して選択させる
-      console.log("%c[WaitUser: tsumoStep] ツモ和了できる", "color: #ff4794;");
+      console.log("%c[WaitUser: checkDrawTileStep] ツモ和了できる", "color: #ff4794;");
       this.state = "Discard";
       return;
     }
 
     if(canNorth(this) && !p.isCPU){
-      console.log("%c[WaitUser: tsumoStep] 北抜きできる", "color: #ff4794;");
+      console.log("%c[WaitUser: checkDrawTileStep] 北抜きできる", "color: #ff4794;");
       this.state = "Discard";
       return;
     }
@@ -608,10 +608,10 @@ if(this._isStepping){
     // CPUや立直中のプレイヤーなら自動で打牌処理に流す
     const delayTime = this.getDiscardDelay();
     if(p.isCPU || p.isRiichi){
-      console.log("%c[CheckTsumo: tsumoStep] 自動打牌する", "color: #4b88c2;");
+      console.log("%c[CheckDrawTile: checkDrawTileStep] 自動打牌する", "color: #4b88c2;");
       this.scheduleStep(delayTime);
     } else {
-      console.log("%c[CheckTsumo: tsumoStep] 打牌ステートに移行", "color: #4b88c2;");
+      console.log("%c[CheckDrawTile: checkDrawTileStep] 打牌ステートに移行", "color: #4b88c2;");
     }
 
   }
@@ -784,11 +784,11 @@ if(this._isStepping){
   }
 
   // ----------
-  // CheckRon
+  // CheckDiscardTile
   // ----------
   // ロン和了判定
-  onCheckRon(discardTile, discarderIndex){
-    console.log("%c[CheckRon: onCheckRon] 開始", "color: #4b88c2;");
+  onCheckDiscardTile(discardTile, discarderIndex){
+    console.log("%c[CheckDiscardTile: onCheckDiscardTile] 開始", "color: #4b88c2;");
 
     // 和了者インデックスを格納（ダブロンを許すため配列で保持）
     const ronWinners = [];
@@ -815,7 +815,7 @@ if(this._isStepping){
 
       // フリテンではロンできない
       if(p.isFuriten){
-        console.log("%c[Reject: onCheckRon] フリテンである", "color: #e44848;");
+        console.log("%c[Reject: onCheckDiscardTile] フリテンである", "color: #e44848;");
         continue;
       }
 
@@ -838,7 +838,7 @@ if(this._isStepping){
       // ロン和了成立の場合
       if(result.han > 0){
         
-        console.log("%c[CheckRon: onCheckRon] ロン和了した", "color: #4b88c2;");
+        console.log("%c[CheckDiscardTile: onCheckDiscardTile] ロン和了した", "color: #4b88c2;");
           
         // ロン和了者をronWinnersに格納
         ronWinners.push({
@@ -861,7 +861,7 @@ if(this._isStepping){
     }
 
     // 誰もロンしない場合
-    console.log("%c[CheckRon: onCheckRon] ロン和了していない", "color: #4b88c2;");
+    console.log("%c[CheckDiscardTile: onCheckDiscardTile] ロン和了していない", "color: #4b88c2;");
     return {
       isRonWin: false,
       discardTile: discardTile,
@@ -875,7 +875,7 @@ if(this._isStepping){
     console.log("%c[CheckRon: ronStep] 開始", "color: #4b88c2;");
     const discardPlayer = this.players[this.lastDiscarder];
     const { discardTile, discarder } = discardPlayer.pendingDiscard;
-    const ronResult = this.onCheckRon(discardTile, discarder);
+    const ronResult = this.onCheckDiscardTile(discardTile, discarder);
 
     if(ronResult.isRonWin){
 

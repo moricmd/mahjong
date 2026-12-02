@@ -239,8 +239,8 @@ export class Game {
                 this.onDraw();
                 break;
 
-            case "CheckTsumo":
-                this.tsumoStep();
+            case "CheckDrawTile":
+                this.checkDrawTileStep();
                 break;
 
             case "Discard":
@@ -289,15 +289,15 @@ export class Game {
         p.draw(tile);
 
         this.turnCount++;
-        this.state = "CheckTsumo";
+        this.state = "CheckDrawTile";
         this.step();
     }
 
 
     // ----------
-    // CheckTsumo
+    // CheckDrawTile
     // ----------
-    onCheckTsumo(){
+    onCheckDrawTile(){
 
         const p = this.players[this.turn];
         const lastTile = p.hand[p.hand.length - 1];
@@ -314,7 +314,7 @@ export class Game {
                                p.waitingTiles.some(w => sameTile(w, lastTile));
 
         if(!isWaitingTiles){
-            console.log("%c[onCheckTsumo] ツモ牌は待ち牌ではない", "color: #4b88c2;");
+            console.log("%c[onCheckDrawTile] ツモ牌は待ち牌ではない", "color: #4b88c2;");
             return resultList;
         }
 
@@ -329,8 +329,8 @@ export class Game {
             p.hand,
             lastTile,
             true,
-            this.playerWind,
-            1,
+            p.wind,
+            this.round,
             openDora,
             uraDora,
             this.wallIndex >= this.wall.length
@@ -342,7 +342,7 @@ export class Game {
         }
 
         if(!yakuResult || yakuResult.han <= 0){
-            console.log("[Reject: onCheckTsumo] ツモ和了していない", "color: #e44848;");
+            console.log("[Reject: onCheckDrawTile] ツモ和了していない", "color: #e44848;");
             return resultList;
         }
 
@@ -354,12 +354,12 @@ export class Game {
 
     }
 
-    tsumoStep(){
-        console.log("%c[CheckTsumo: tsumoStep] 開始", "color: #4b88c2;");
+    checkDrawTileStep(){
+        console.log("%c[CheckDrawTile: checkDrawTileStep] 開始", "color: #4b88c2;");
 
         const index = this.turn;
         const p = this.players[index];
-        const tsumoResult = this.onCheckTsumo();
+        const tsumoResult = this.onCheckDrawTile();
 
         // ツモ・立直・副露・北抜きフラグの取得
         const canTsumoWin = tsumoResult.isTsumoWin;
@@ -388,7 +388,7 @@ export class Game {
                 }
             };
 
-            console.log(`[WaitUser: tsumoStep] プレイヤー${index}:\n${canTsumoWin ? "ツモ和了できる\n" : ""}${canRiichiNow ? "立直できる\n" : ""}${selfCall.canKan ? "カンできる\n" : ""}${canNorthNow ? "北抜きできる" : ""}`, "color: #ff4794;");
+            console.log(`[WaitUser: checkDrawTileStep] プレイヤー${index}:\n${canTsumoWin ? "ツモ和了できる\n" : ""}${canRiichiNow ? "立直できる\n" : ""}${selfCall.canKan ? "カンできる\n" : ""}${canNorthNow ? "北抜きできる" : ""}`, "color: #ff4794;");
 
         // 表示できるものがなければそのまま打牌へ
         } else {
@@ -430,7 +430,7 @@ export class Game {
         // 必ず捨て牌を描画させてから次のステートへ
         this.broadcastGameState();
 
-        this.state = "NextTurn";
+        this.state = "CheckRon";
         this.step();
     }
 
@@ -471,6 +471,120 @@ export class Game {
             discardTile,
             discarder: this.turn
         };
+    }
+
+    // ----------
+    // CheckDiscardTile
+    // ----------
+    onCheckDiscardTile(discardTile, discarderIndex){
+
+        // ロン和了可能なプレイヤーの配列
+        const ronWinners = [];
+
+        for(let i = 0; i < this.players.length; i++){
+
+            // 打牌したプレイヤーには判定を行わない
+            if(i === discarderIndex) continue;
+
+            const p = this.players[i];
+
+            // 捨て牌が自分の待ち牌に含まれているかを調べる
+            const isWaiting = p.isTenpai && p.waitingTiles.some(
+                w => sameTile(w, discardTile)
+            );
+
+            if(!isWaiting) continue;
+
+            // フリテンならロンできない
+            if(p.isFuriten){
+                console.log(`%c[CheckDiscardTile: onCheckDiscardTile] プレイヤー${i}: フリテンのためロンできない`, "color: #4b88c2;");
+                continue;
+            }
+
+            // ロン和了成立時
+            const tempHand = [...p.hand, discardTile];
+
+            // ドラをopenDoraCountの分だけ開け、裏ドラは立直していたならドラと同じだけ開ける
+            const openDora = this.doraIndicators.slice(0, this.openDoraCount);
+            const uraDora = p.isRiichi ? this.uraIndicators.slice(0, this.openDoraCount) : [];
+
+            // 役判定
+            const result = judgeYaku(
+                p,
+                tempHand,
+                discardTile,
+                false,
+                p.wind,
+                this.round,
+                openDora,
+                uraDora,
+                this.wallIndex >= this.wall.length
+            );
+
+            if(result && result.han > 0){
+
+                ronWinners.push({
+                    winnerIndex: i,
+                    discarderIndex,
+                    discardTile,
+                    yakuResult: result
+                });
+            }
+        }
+
+        return {
+            isRonWin: ronWinners.length > 0,
+            discardTile,
+            discarderIndex,
+            winners: ronWinners
+        };
+    }
+
+    checkDiscardTileStep(){
+
+        console.log("%c[CheckDiscardTile: checkDiscardTileStep] 開始", "color: #4b88c2;");
+
+        const discardPlayer = this.players[this.lastDiscarder];
+        const pending = discardPlayer.pendingDiscard;
+
+        // 前回のCheckDiscardTileステートによる判定結果をリセットする
+        this.availableActionsByPlayer = {};
+        this.players.forEach(p => {
+            p.canCallRon = false;
+            p.ronResult = null;
+        });
+
+        // 捨て牌でロンできるプレイヤーがいるか判定
+        const { discardTile, discarder } = pending;
+        const ronResult = this.onCheckDiscardTile(discardTile, discarder);
+
+        if(ronResult.isRonWin){
+
+            ronResult.winners.forEach(w => {
+
+                // ロン可能プレイヤーにロン和了情報をセット
+                const winnerPlayer = this.players[w.winnerIndex];
+                winnerPlayer.canCallRon = true;
+                winnerPlayer.ronResult = w;
+
+                // ロンボタンを表示可能にする
+                this.availableActionsByPlayer[w.winnerIndex].canRon = true;
+            });
+        }
+
+        // ポン・大明槓可能かを判定
+        for(let i = 0; i < this.players.length ; i++){
+
+            if(i === discarder) continue;
+
+            const callData = canCallForOpponent(this, i);
+            if(callData.canPon || callData.canKan){
+                this.availableActionsByPlayer[i] ??= {};
+                this.availableActionsByPlayer[i].canPon = callData.canPon;
+                this.availableActionsByPlayer[i].canKan = callData.canDaiminkan;
+                this.availableActionsByPlayer[i].callTile = callData.tile;
+            }
+        }
     }
 
 

@@ -117,7 +117,7 @@ export function updateActionButtons() {
   // 自分のツモ番（CheckTsumo → Discard）
   const isMyTurn =
     (this.turn === 0) &&
-    (this.state === "CheckTsumo" || this.state === "Discard");
+    (this.state === "CheckDrawTile" || this.state === "Discard");
 
   if (!isCheckRon && !isWaitCall && !isMyTurn) {
     return; // 何も表示しない

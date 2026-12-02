@@ -226,7 +226,7 @@ export function onNorth(game, playerIndex = 0) {
     game.canDoubleRiichi = false;
     game.clearIppatsu();
 
-    game.state = "CheckTsumo";
+    game.state = "CheckDrawTile";
     game.scheduleStep(250);
 
     }
@@ -373,8 +373,8 @@ export function canCallForOpponent(game, playerIndex){
     tile: null            // 対象となる牌種
   };
 
-  // 相手のWaitCall時に判定する
-  if(game.state !== "WaitCall"){
+  // CheckDiscardTile時に判定する
+  if(game.state !== "CheckDiscardTile"){
     console.log("%c[Reject: canCallForOpponent] 副露可能なタイミングではない", "color: #e44848;");
     return result;
   }
@@ -386,7 +386,8 @@ export function canCallForOpponent(game, playerIndex){
   }
 
 
-  const pending = p.pendingDiscard;
+  const discardPlayer = game.players[game.lastDiscarder];
+  const pending = discardPlayer.pendingDiscard;
   if(!pending || !pending.discardTile){
     console.log("%c[Reject: canCallForOpponent] 捨て牌情報がセットされていない", "color: #e44848;");
     return result;
@@ -426,7 +427,7 @@ export function canCallForMe(game, playerIndex){
     candidates: []
   };
 
-  if(game.state !== "CheckTsumo"){
+  if(game.state !== "CheckDrawTile"){
     console.log("%c[Reject: canCallForMe] 副露できるタイミングではない", "color: #e44848;");
     return result;
   }
@@ -568,7 +569,7 @@ export function canKan(game, playerIndex) {
     // ----------
     } else {
 
-        const isMyTurn = game.turn === playerIndex && game.state === "CheckTsumo";
+        const isMyTurn = game.turn === playerIndex && game.state === "CheckDrawTile";
 
         if (!isMyTurn){
             console.log(`%c[Reject: canKan] （暗槓・小明槓）プレイヤー${playerIndex}: 自分のターンではない`, "color: #e44848;");
