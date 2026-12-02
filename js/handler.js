@@ -48,11 +48,35 @@ export function handleCancelRiichi(game, playerIndex){
 }
 
 // ----------
+// ツモ
+// ----------
+export function handleTsumo(game, playerIndex){
+
+    if(playerIndex !== game.turn || game.state !== "Discard") return;
+
+    const p = game.players[playerIndex];
+    if(!p) return;
+
+    game.tsumoPayment(p.tsumoResult);
+}
+
+// ----------
+// ロン
+// ----------
+export function handleRon(game, playerIndex){
+
+    if(game.state !== "WaitCall") return;
+
+    const p = game.players[playerIndex];
+    if(!p) return;
+
+    game.ronPayment(p.ronResult);
+}
+
+// ----------
 // スキップ
 // ----------
 export function handleSkip(game, playerIndex){
-
-    if(playerIndex !== game.turn) return;
 
     const p = game.players[playerIndex];
     if(!p) return;

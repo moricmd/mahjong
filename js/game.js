@@ -44,7 +44,9 @@ export class Game {
         this.dealer = 0;
 
         this.lastDiscarder = null;
-        this.pendingRonResult = null;
+
+        this.lastWinResult = null;
+        this.nextRoundArgs = null;
 
         this.initGame();
     }
@@ -247,7 +249,7 @@ export class Game {
                 this.discardStep();
                 break;
 
-            case "CheckRon":
+            case "CheckDiscardTile":
                 this.ronStep();
                 break;
 
@@ -430,7 +432,7 @@ export class Game {
         // 必ず捨て牌を描画させてから次のステートへ
         this.broadcastGameState();
 
-        this.state = "CheckRon";
+        this.state = "CheckDiscardTile";
         this.step();
     }
 
@@ -548,7 +550,7 @@ export class Game {
         const pending = discardPlayer.pendingDiscard;
 
         // 前回のCheckDiscardTileステートによる判定結果をリセットする
-        this.availableActionsByPlayer = {};
+        this.availableActionsByPlayer ??= {};
         this.players.forEach(p => {
             p.canCallRon = false;
             p.ronResult = null;
@@ -568,6 +570,7 @@ export class Game {
                 winnerPlayer.ronResult = w;
 
                 // ロンボタンを表示可能にする
+                this.availableActionsByPlayer[w.winnerIndex] ??= {};
                 this.availableActionsByPlayer[w.winnerIndex].canRon = true;
             });
         }
@@ -587,6 +590,16 @@ export class Game {
         }
     }
 
+    // ----------
+    // WaitCall
+    // ----------
+    callStep(){
+        // 保留
+
+        this.state = "NextTurn";
+        this.step();
+    }
+
 
     // ----------
     // NextTurn
@@ -598,6 +611,119 @@ export class Game {
         this.step();
     }
 
+
+    // ----------
+    // 点数授受
+    // ----------
+    // ツモ
+    tsumoPayment(tsumoResult){
+
+        console.log("%c[CheckDrawTile: tsumoPayment] 開始", "color: #4b88c2;");
+
+        const { winnerIndex, yakuResult } = tsumoResult;
+        const p = this.players[winnerIndex];
+
+        const renchan = (winnerIndex === this.dealer);
+        const gainScore = calcScore(
+            this,
+            winnerIndex,
+            null,
+            yakuResult.han,
+            yakuResult.fu
+        );
+
+        console.log(`%c[CheckDrawTile: tsumoPayment] プレイヤー${winnerIndex} ツモ
+            han= ${yakuResult.han}
+            fu= ${yakuResult.fu}
+            yaku= ${yakuResult.yakuList.join(" / ")}
+            score= ${gainScore}`, "color: #4b88c2;");
+
+        this.lastWinResult = {
+            type: "tsumo",
+            winnerIndex,
+            discarderIndex: null,
+            han: yakuResult.han,
+            fu: yakuResult.fu,
+            yakuList: yakuResult.yakuList,
+            score: gainScore,
+            uraIndicators: p.isRiichi ? this.uraIndicators.slice(0, this.openDoraCount) : []
+        };
+
+        // ツモ和了判定用の一時データを消去
+        p.pendingDraw = null;
+        p.tsumoResult = null;
+        this.availableActionsByPlayer = {};
+
+        // 次局に渡すデータ
+        this.nextRoundArgs = {
+            renchan,       // 和了者が親か（連荘するか）
+            winnerIndex,   // 和了者のインデックス
+            isDraw: false  // 流局か
+        };
+
+        this.state = "NextRound";
+        this.broadcastGameState();
+    }
+
+    // ロン
+    ronPayment(ronResult){
+
+        console.log("%c[ChecDiscardTile: ronPayment] 開始", "color: #4b88c2;");
+
+        const { winnerIndex, discarderIndex, yakuResult } = ronResult;
+        const winnerPlayer = this.players[winnerIndex];
+
+        const renchan = (winnerIndex === this.dealer);
+        const gainScore = calcScore(
+            this,
+            winnerIndex,
+            discarderIndex,
+            yakuResult.han,
+            yakuResult.fu
+        );
+
+        console.log(`%c[WaitCall: ronPayment] プレイヤー${winnerIndex} ロン
+            han= ${yakuResult.han}
+            fu= ${yakuResult.fu}
+            yaku= ${yakuResult.yakuList.join(" / ")}
+            score= ${gainScore}`, "color: #4b88c2;");
+            
+        this.lastWinResult = {
+            type: "ron",
+            winnerIndex,
+            discarderIndex,
+            han: yakuResult.han,
+            fu: yakuResult.fu,
+            yakuList: yakuResult.yakuList,
+            score: gainScore,
+            uraIndicators: winnerPlayer.isRiichi ? this.uraIndicators.slice(0, this.openDoraCount) : []
+        };
+
+        // ロン和了判定用の一時データを消去
+        const discardPlayer = this.players[discarderIndex ?? this.lastDiscarder];
+        if(discardPlayer){
+            discardPlayer.pendingDiscard = null;
+        }
+
+        // フラグや一時データをリセット
+        this.players.forEach(player => {
+            player.canCallRon = false;
+            player.ronResult = null;
+        });
+        this.availableActionsByPlayer = {};
+
+        // 次局に渡すデータ
+        this.nextRoundArgs = {
+            renchan,
+            winnerIndex,
+            isDraw: false
+        };
+
+        this.state = "NextRound";
+        this.broadcastGameState();
+
+    }
+    
 
     // ----------
     // デバッグ用: 次の自分のツモ牌を指定する

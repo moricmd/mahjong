@@ -1,10 +1,12 @@
+// server.js
+
 import express from "express";
-import http from"http";
+import http from "http";
 import { Server } from "socket.io";
 import path from "path";
 import { fileURLToPath } from "url";
 import { Game } from "./js/game.js";
-import { handleRiichi, handleCancelRiichi, handleSkip } from "./js/handler.js";
+import { handleRiichi, handleCancelRiichi, handleTsumo, handleRon, handleSkip } from "./js/handler.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -112,25 +114,48 @@ io.on("connection", (socket) => {
     });
 
 
+    // ----------
+    // アクションボタン押下時の処理: playerXxxx
+    // ----------
+    // 立直
     socket.on("playerRiichi", () => {
-    const session = socketSessionMap.get(socket.id);
-    if (!session) return;
+        const session = socketSessionMap.get(socket.id);
+        if (!session) return;
 
-    handleRiichi(session.game, session.playerIndex);
+        handleRiichi(session.game, session.playerIndex);
     });
 
+    // キャンセル
     socket.on("playerCancelRiichi", () => {
-    const session = socketSessionMap.get(socket.id);
-    if (!session) return;
+        const session = socketSessionMap.get(socket.id);
+        if (!session) return;
 
-    handleCancelRiichi(session.game, session.playerIndex);
+        handleCancelRiichi(session.game, session.playerIndex);
     });
 
-    socket.on("playerSkip", () => {
-    const session = socketSessionMap.get(socket.id);
-    if (!session) return;
+    // ツモ
+    socket.on("playerTsumo", () => {
+        const session = socketSessionMap.get(socket.id);
+        if(!session) return;
 
-    handleSkip(session.game, session.playerIndex);
+        handleTsumo(session.game, session.playerIndex);
+    });
+
+    // ロン
+    socket.on("playerRon", () => {
+        const session = socketSessionMap.get(socket.id);
+        if(!session) return;
+
+        handleRon(session.game, session.playerIndex);
+    })
+    
+
+    // スキップ
+    socket.on("playerSkip", () => {
+        const session = socketSessionMap.get(socket.id);
+        if (!session) return;
+
+        handleSkip(session.game, session.playerIndex);
     });   
 });
 

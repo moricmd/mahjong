@@ -57,8 +57,6 @@ export class CPUGame {
     
     this.lastDiscarder = null;
 
-    this.pendingRonResult = null;  // 保留中のロン和了情報（ロンするか待機させるため）
-
     this.isWaitingRiichi = false;  // 立直ボタン押下時の待ちフラグ
 
     this.timerId = null;  // step()進行用タイマーの管理
@@ -878,9 +876,6 @@ if(this._isStepping){
     const ronResult = this.onCheckDiscardTile(discardTile, discarder);
 
     if(ronResult.isRonWin){
-
-      // ロン和了情報を一時的に保持
-      this.pendingRonResult = ronResult;
 
       // 自分がロン和了できる候補に含まれているか
       const selfWin = ronResult.winners.find(w => w.winnerIndex === 0);
