@@ -33,6 +33,9 @@ export class Game {
         this.honba = 0;
         this.kyotaku = 0;
 
+        this.isFirstTurn = true;  // 天和・地和・ダブル立直の成立フラグ
+                                  // （初期値はtrue、副露が行われるまたは2巡目が回ってきたらfalseにする）
+
         this.wall = [];
         this.rinshan = [];
         this.doraIndicators = [];
@@ -183,6 +186,15 @@ export class Game {
     }
 
     // ----------
+    // 一発の消去
+    // ----------
+    clearIppatsu(){
+        for(const p of this.players){
+            p.isIppatsu = false;
+        }
+    }
+
+    // ----------
     // プレイヤーの状態の送信
     // ----------
     broadcastGameState(){
@@ -203,6 +215,7 @@ export class Game {
                     isWaitingRiichi: p.isWaitingRiichi,
                     discards: p.discards,
                     melds: p.melds,
+                    northCount: p.northCount,
                     handCount: p.hand.length
                 })),
 
@@ -293,6 +306,11 @@ export class Game {
         p.draw(tile);
 
         this.turnCount++;
+
+        // 保留: 2巡目に特別役の成立フラグを消す
+        if(this.turnCount > this.players.length){
+            this.isFirstTurn = false;
+        }
         this.state = "CheckDrawTile";
         this.step();
     }
@@ -411,6 +429,11 @@ export class Game {
     onDiscard(tileIndex){
 
         const p = this.players[this.turn];
+        
+        // 一発フラグが残っていたが和了しなかった場合
+        if(p.isRiichi && p.isIppatsu){
+            p.isIppatsu = false;
+        } 
 
         // 選択した牌を手牌から切り離して捨て牌に入れる
         const [discardTile] = p.hand.splice(tileIndex, 1);
@@ -430,7 +453,7 @@ export class Game {
 
             p.isIppatsu = true;
 
-            if(this.turnCount === 1 && this.canDoubleRiichi){
+            if(this.turnCount === 1 && this.isFirstTurn){
                 p.isDoubleRiichi = true;
             }
         }

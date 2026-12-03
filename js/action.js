@@ -208,13 +208,15 @@ export function onShominkan(game, playerIndex, tile) {
 export function onNorth(game, playerIndex = 0) {
     const p = game.players[playerIndex];
 
-    const idx = p.hand.findIndex(t => t.suit === "wind" && t.value === 4);
-    if (idx < 0){
+    // 山から北を探して1枚取る
+    const index = p.hand.findIndex(t => t.suit === "wind" && t.value === 4);
+    if (index < 0){
       console.log("%c[Reject: onNorth] 北が手牌にない", "color: #e44848;");
       return;
     }
-    p.hand.splice(idx, 1);
+    p.hand.splice(index, 1);
 
+    // 北抜きした回数を記録
     p.northCount++;
 
     // 嶺上牌から1枚ツモる
@@ -223,11 +225,12 @@ export function onNorth(game, playerIndex = 0) {
     p.draw(rinshanTile);
   }
 
+    // 一発と副露が入らない条件を無効にする
     game.canDoubleRiichi = false;
     game.clearIppatsu();
 
     game.state = "CheckDrawTile";
-    game.scheduleStep(250);
+    return true;
 
     }
 

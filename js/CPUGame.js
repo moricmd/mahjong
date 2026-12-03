@@ -520,7 +520,13 @@ if(this._isStepping){
     }
 
     if(!isWaitingTiles){
-      console.log("%c[Reject: onCheckDrawTile] ツモ牌は待ち牌ではない", "color: #e44848;");
+      console.log("%c[CheckDrawTile: onCheckDrawTile] ツモ牌は待ち牌ではない", "color: #4b88c2;");
+
+      // 立直していて一発フラグがあるが、和了できなかった場合
+      if(p.isRiichi && p.isIppatsu){
+          p.isIppatsu = false;
+      } 
+
       return resultList;
     }
 
