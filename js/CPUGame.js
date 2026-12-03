@@ -259,10 +259,6 @@ clearIppatsu() {
 // -------------------------
 sortHand(playerIndex) {
   const p = this.players[playerIndex];
-  if (p.hand.length !== 13) {
-    console.log("%c[Reject: sortHand] 手牌が13枚ではない", "color: #e44848;");
-    return;
-  }
   const windOrder = { 1: 0, 2: 1, 3: 2, 4: 3 };
   const dragonOrder = { 1: 0, 2: 1, 3: 2 };
   const suitOrder = { man: 0, pin: 1, sou: 2, wind: 3, dragon: 4 };
