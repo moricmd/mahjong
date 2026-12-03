@@ -433,7 +433,9 @@ export class Game {
             }
         }
 
-        // 打牌後の手配で並び替える
+        this.availableActionsByPlayer = {};
+
+        // 打牌後の手牌で並び替える
         this.sortHand(this.turn);
 
 
@@ -597,7 +599,7 @@ export class Game {
         }
 
         this.state = "WaitCall";
-        this.broadcastGameState();
+        this.step();
 
         console.log("%c[WaitUser: checkDiscardTileStep] ロン・ポン・カン・北抜き待ち", "color: #ff4794;");
     }
@@ -606,10 +608,20 @@ export class Game {
     // WaitCall
     // ----------
     callStep(){
-        // 保留
+        
+        const hasAnyAction = Objectr.values(this.availableActionsByPlayer ?? {}).some(
+            actions => actions && (actions.canRon || actions.canPon || actions.canKan)
+        );
 
-        this.state = "NextTurn";
-        this.step();
+        // アクションボタンを表示できる人がいなければNextTurnへ
+        if(!hasAnyAction){
+            this.state = "NextTurn";
+            this.step();
+            return;
+        }
+
+        // アクションボタンを表示
+        this.broadcastGameState();
     }
 
 
