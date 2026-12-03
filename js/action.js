@@ -230,7 +230,6 @@ export function onNorth(game, playerIndex = 0) {
     game.clearIppatsu();
 
     game.state = "CheckDrawTile";
-    return true;
 
     }
 

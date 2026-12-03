@@ -74,6 +74,21 @@ export function handleRon(game, playerIndex){
     game.recordCallResponse(playerIndex, "ron");
 }
 
+
+// ----------
+// 北抜き
+// ----------
+export function handleNorth(game, playerIndex){
+
+    if(game.state !== "Discard") return;
+
+    const p = game.players[playerIndex];
+    if(!p) return;
+
+    onNorth(game, playerIndex);
+    game.step();
+}
+
 // ----------
 // スキップ
 // ----------
