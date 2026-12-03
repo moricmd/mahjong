@@ -45,6 +45,8 @@ export class Game {
 
         this.lastDiscarder = null;
 
+        this.callResponses = {};
+
         this.lastWinResult = null;
         this.nextRoundArgs = null;
 
@@ -608,20 +610,113 @@ export class Game {
     // WaitCall
     // ----------
     callStep(){
+
+        //
+        //  WaitCallでは、Discardステートターンプレイヤーが捨てた牌に対して
+        //  ほかのプレイヤーからのアクションを待つ
+        //
+        //  ・ロン、ポン、大明槓  を宣言可能
+        //  ・複数のプレイヤーから同時にアクションがある場合、応答の種類による優先順位に沿って処理する
+        //
         
-        const hasAnyAction = Objectr.values(this.availableActionsByPlayer ?? {}).some(
+        // 表示できるアクションボタンがあるか判定
+        const hasAnyAction = Object.values(this.availableActionsByPlayer ?? {}).some(
             actions => actions && (actions.canRon || actions.canPon || actions.canKan)
         );
 
-        // アクションボタンを表示できる人がいなければNextTurnへ
+        // 表示できる人がいなければNextTurnへ
         if(!hasAnyAction){
             this.state = "NextTurn";
             this.step();
             return;
         }
 
-        // アクションボタンを表示
         this.broadcastGameState();
+
+    }
+
+    // アクションボタンの応答結果を記録する
+    recordCallResponse(playerIndex, actionType){
+
+        // 記録してリセットする
+        this.callResponses[playerIndex] = actionType;
+        this.availableActionsByPlayer[playerIndex] = {};
+
+        // まだアクションボタンに応答していないプレイヤーがいるか調べる
+        const hasPendingResponse = Object.values(this.availableActionsByPlayer ?? {}).some(
+            actions => actions && (actions.canRon || actions.canPon || actions.canKan)
+        );
+
+        // いるなら再び待機させる
+        if(hasPendingResponse){
+            this.broadcastGameState();
+            return;
+        }
+
+        // 全員が応答したら各ボタン押下時の処理へ
+        this.resolveCallResponses();
+
+    }
+
+    // 応答結果を優先度順に処理する
+    resolveCallResponses(){
+
+        //
+        //  複数プレイヤーからアクションがあったとき優先度に応じて順に処理する
+        //
+        //  1. ロン
+        //  2. ポン・大明槓（同時に起こりえないためこれらの優先度に差はない）
+        //  3. スキップ
+        //
+        //  ・ロン同士ではダブロンが発生する
+        //  ・ロンと ポン / 大明槓 が同時に宣言された場合、ロンのみが有効となる
+        //  ・スキップはロンやポン・大明槓を拒否するためのアクションとなるため、いずれかの応答が必ず発生する
+        //
+
+        // 全員の応答結果を取得
+        const responses = this.callResponses;
+
+        // リセットする
+        this.callResponses = {};
+        this.availableActionsByPlayer = {};
+
+        // ロン宣言者を放銃者から反時計回りに抽出
+        const discarderIndex = this.lastDiscarder;
+        const ronOrder = [1, 2]
+            .map(offset => (discarderIndex + offset) % this.players.length)
+            .filter(index => responses[index] === "ron");
+
+        if(ronOrder.length > 0){
+            // 各宣言者について点数授受を行う
+            ronOrder.forEach(winnerIndex => {
+                const winnerPlayer = this.players[winnerIndex];
+                this.ronPayment(winnerPlayer.ronResult);
+            });
+
+            return;
+
+        }
+
+
+        // ロン宣言者がいなければポン・カンを処理
+        for(let i = 0; i < this.players.length; i++){
+            if(responses[i] === "pon"){
+
+                // ポン処理（保留）
+                return;
+            }
+
+            if(responses[i] === "kan"){
+
+                // 大明槓処理（保留）
+                return;
+            }
+        }
+
+        // スキップなら次のターンへ
+        this.state = "NextTurn";
+        this.step();
+
     }
 
 

@@ -70,7 +70,8 @@ export function handleRon(game, playerIndex){
     const p = game.players[playerIndex];
     if(!p) return;
 
-    game.ronPayment(p.ronResult);
+    // 応答結果を記録
+    game.recordCallResponse(playerIndex, "ron");
 }
 
 // ----------
@@ -78,9 +79,16 @@ export function handleRon(game, playerIndex){
 // ----------
 export function handleSkip(game, playerIndex){
 
+    // 自分のターン（Discardステート）なら、ボタンUIを非表示にする
     const p = game.players[playerIndex];
     if(!p) return;
 
     game.availableActionsByPlayer[playerIndex] = {};
+
+    // 相手のターン（WaitCallステート）なら、他のアクションを拒否するアクションとなる
+    if(game.state === "WaitCall"){
+        game.recordCallResponse(playerIndex, "skip");
+    }
+
     game.broadcastGameState();
 }
