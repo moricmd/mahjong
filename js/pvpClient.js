@@ -238,7 +238,7 @@ function renderGameState(socket, state, viewPlayers, autoSort) {
   }
 
   // 北抜きエリアの描画・更新
-  updateNorthTiles(state);
+  updateNorthTiles(viewPlayers);
 
   // ターン表示とレイアウト更新
   const relativeTurn = viewPlayers.findIndex(p => p.serverIndex === state.turn);

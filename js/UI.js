@@ -97,10 +97,10 @@ export function renderPlayerHand(player, onClick, autoSort, candidates = null) {
 
 
 // -------------------------
-// 手牌表示（CPU）
+// 相手の手牌表示
 // -------------------------
 export function renderOpponentHand(player) {
-  const area = document.getElementById(`cpu${player.relativeIndex}-hand`);
+  const area = document.getElementById(`opponent${player.relativeIndex}-hand`);
 
   if (!area) {
     console.log(`[Reject: renderOpponenthand] プレイヤー${player.relativeIndex}の手牌領域が存在しない`, "color: #e44848;");
@@ -290,7 +290,7 @@ export function updateNorthTiles(viewPlayers = []) {
   viewPlayers.forEach(p => {
     const areaId = p.position === "bottom"
         ? "player-north"
-        : `opponent${p.posotiion}-north`;
+        : `opponent${p.relativeIndex}-north`;
 
     const area = document.getElementById(areaId);
     area.innerHTML = "";
@@ -301,9 +301,6 @@ export function updateNorthTiles(viewPlayers = []) {
       area.appendChild(img);
     }
   });
-
-
-  const p = state.playersInfo[state.myIndex];
 
   for (let i = 0; i < p.northCount; i++) {
     const img = createTileElement({ suit:"wind", value:4 });
