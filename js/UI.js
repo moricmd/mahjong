@@ -129,7 +129,7 @@ export function renderOpponentHand(player) {
 // 捨て牌表示
 // -------------------------
 export function renderDiscards(playerIndex, discards, position) {
-  const area = document.getElementById(`discards-${playerIndex}`);
+  const area = document.getElementById(`${position === "bottom" ? "player-discard" : `opponent${playerIndex}-discard`}`);
   area.className = `discard-area${position !== "bottom" ? " opponent" : ""}`;
 
   area.classList.add(`discard-${position}`);
