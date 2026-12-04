@@ -302,10 +302,6 @@ export function updateNorthTiles(viewPlayers = []) {
     }
   });
 
-  for (let i = 0; i < p.northCount; i++) {
-    const img = createTileElement({ suit:"wind", value:4 });
-    area.appendChild(img);
-  }
 }
 
 // ----------
