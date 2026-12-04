@@ -45,7 +45,7 @@ function updateHandPosition(players){
 
     players.forEach((player, index) => {
 
-        const selector = index === 0 ? "#player-wrapper" : `#cpu${index}-wrapper`;
+        const selector = index === 0 ? "#player-wrapper" : `#opponent${index}-wrapper`;
         const el = document.querySelector(selector);
         if(!el) return;
 
@@ -110,7 +110,9 @@ function updateDiscardPosition(players){
 
     players.forEach((player, index) => {
 
-        const selector = `#discards-${index}`;
+        const selector = player.position === "bottom"
+                             ? "#player-discard"
+                             : `#opponent${index}-discard`;
         const el = document.querySelector(selector);
         if(!el) return;
 

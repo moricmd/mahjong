@@ -59,7 +59,7 @@ body {
   gap: 2px;
 }
 
-.tile.cpu {
+.tile.opponent {
   background: #ddd;
   cursor: default;
 }
@@ -349,7 +349,7 @@ body {
   height: 60px;
 }
 
-#cpu1-wrapper, #cpu2-wrapper {
+#opponent1-wrapper, #opponent2-wrapper {
   width: calc((40px * 0.7) * 14);
 }
 
@@ -409,7 +409,7 @@ body {
   gap: 4px;
 }
 
-#cpu1-discards {
+#opponent1-discards, #opponent2-discards {
   position: absolute;
 
   width: 300px;
@@ -417,16 +417,6 @@ body {
   flex-wrap: wrap;
   gap: 4px;
 }
-
-#cpu2-discards {
-  position: absolute;
-  
-  width: 300px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
 
 
 /* --- 山（中央） --- */

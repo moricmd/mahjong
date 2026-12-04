@@ -5,7 +5,8 @@ import {
   renderOpponentHand,
   renderDiscards,
   updateTableInfo,
-  updateTurnIndicator
+  updateTurnIndicator,
+  updateNorthTiles
 } from "./UI.js";
 import { renderActionButtons } from "./buttonUI.js";
 
@@ -235,6 +236,9 @@ function renderGameState(socket, state, viewPlayers, autoSort) {
       container.innerHTML = "";
     }
   }
+
+  // 北抜きエリアの描画・更新
+  updateNorthTiles(state);
 
   // ターン表示とレイアウト更新
   const relativeTurn = viewPlayers.findIndex(p => p.serverIndex === state.turn);

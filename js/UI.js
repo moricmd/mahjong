@@ -286,11 +286,24 @@ export function updateCalledMelds(players) {
 
 
 /* 北抜き後の牌描画*/
-export function updateNorthTiles(game) {
-  const area = document.getElementById("player-north");
-  area.innerHTML = "";
+export function updateNorthTiles(viewPlayers = []) {
+  viewPlayers.forEach(p => {
+    const areaId = p.position === "bottom"
+        ? "player-north"
+        : `opponent${p.posotiion}-north`;
 
-  const p = game.players[0];
+    const area = document.getElementById(areaId);
+    area.innerHTML = "";
+    const count = p.northCount;
+
+    for(let i = 0; i < count; i++){
+      const img = createTileElement({ suit:"wind", value:4 });
+      area.appendChild(img);
+    }
+  });
+
+
+  const p = state.playersInfo[state.myIndex];
 
   for (let i = 0; i < p.northCount; i++) {
     const img = createTileElement({ suit:"wind", value:4 });
@@ -480,11 +493,11 @@ export function assignSeatsByWind(players, playerWind) {
   // -------------------------
 export function updateCPUHandPosition(players) {
 
-  const cpu1 = players[1];
-  const cpu2 = players[2];
+  const opponent1 = players[1];
+  const opponent2 = players[2];
 
-  const area1 = document.getElementById("cpu1-hand");
-  const area2 = document.getElementById("cpu2-hand");
+  const area1 = document.getElementById("opponent1-hand");
+  const area2 = document.getElementById("opponent2-hand");
 
   if(!area1 || !area2) return;
 
@@ -492,11 +505,11 @@ export function updateCPUHandPosition(players) {
   area1.className = "hand-area opponent";
   area2.className = "hand-area opponent";
 
-  // CPU1
-  area1.classList.add(`hand-${cpu1.position}`);
+  // opponent1
+  area1.classList.add(`hand-${opponent1.position}`);
 
-  // CPU2
-  area2.classList.add(`hand-${cpu2.position}`);
+  // opponent2
+  area2.classList.add(`hand-${opponent2.position}`);
 }
 
 
