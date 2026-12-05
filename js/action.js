@@ -394,7 +394,7 @@ export function canCallForOpponent(game, playerIndex){
   }
 
   // ターンプレイヤーに対しては判定しない
-  if(pending.discarder === playerIndex){
+  if(pending.discarderIndex === playerIndex){
     console.log(`%c[canCallForOpponent] プレイヤー${playerIndex}: ターンプレイヤーである`, "color: #4b88c2;");
     return result;
   }

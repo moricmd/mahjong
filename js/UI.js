@@ -1,6 +1,7 @@
 // ui.js
 
 import { tileToImage } from "./tiles.js";
+import { sameTile } from "./rules.js";
 
 
 // -------------------------
