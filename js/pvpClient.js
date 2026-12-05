@@ -6,6 +6,7 @@ import {
   renderDiscards,
   updateTableInfo,
   updateTurnIndicator,
+  updateMelds,
   updateNorthTiles
 } from "./UI.js";
 import { renderActionButtons } from "./buttonUI.js";
