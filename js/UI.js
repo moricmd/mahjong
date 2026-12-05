@@ -165,87 +165,126 @@ export function removeTilesFromHand(player, tile, count){
   return taken;
 }
 
+function placeCalledTile(handTiles, calledTile, from){
+
+    // 牌オブジェクトを区別する（sidewaysは横向きにするかを表す）
+    const rotatedCalled = { tile: calledTile, sideways: true };            // 副露を宣言した牌
+    const normalHand = handTiles.map(t => ({ tile: t, sideways: false}));  // 宣言者の手牌にある面子
+
+    switch(from){
+
+        case "left":
+            // 上家から → 面子の最も左の牌を横向きにする
+            return [rotatedCalled, ...normalHand];
+
+
+        case "right":
+            // 下家から → 面子の最も右の牌を横向きにする
+            return [...normalHand, rotatedCalled];
+
+        case "top":
+            // 対面から → 面子の左から2番目を横向きにする
+            return [
+                ...normalHand.slice(0, 1),  // 左から1番目の要素
+                rotatedCalled,
+                ...normalHand.slice(1)      // 左から2番目だった要素
+            ];
+    }
+}
+
 // -------------------------
 // 副露牌表示
 // -------------------------
 function getMeldTilesForRender(meld) {
-  const tiles = [...meld.tiles];
 
-  if (meld.type === "pon") {
-    // 取った牌を左に倒す
-    const takenTile = tiles.pop(); // 最後が取った牌
-    return [
-      { tile: takenTile, rotate: true },
-      ...tiles.map(t => ({ tile: t, rotate: false }))
-    ];
-  }
+    const tiles = [...meld.tiles];
 
-  if (meld.type === "daiminkan") {
-    const taken = tiles.pop();
+    if(meld.type === "pon"){
 
-    if (meld.from === "left") {
-      // 左から → 左端
-      return [
-        { tile: taken, rotate: true },
-        ...tiles.map(t => ({ tile: t, rotate: false }))
-      ];
+        const calledTile = tiles.pop();
+        return placeCalledTile(tiles, calledTile, meld.from);
     }
 
-    if (meld.from === "top") {
-      // 対面 → 左から2番目
-      return [
-        { tile: tiles[0], rotate: false },
-        { tile: taken, rotate: true },
-        { tile: tiles[1], rotate: false },
-        { tile: tiles[2], rotate: false }
-      ];
+    if(meld.type === "daiminkan"){
+
+        const calledTile = tiles.pop();
+        return placeCalledTile(tiles, calledTile, meld.from);
     }
 
-    if (meld.from === "right") {
-      // 右から → 右端
-      return [
-        ...tiles.map(t => ({ tile: t, rotate: false })),
-        { tile: taken, rotate: true }
-      ];
+    if(meld.type === "ankan"){
+
+        return [
+            { tile: tiles[0], sideways: false, back: true },
+            { tile: tiles[1], sideways: false, back: false },
+            { tile: tiles[2], sideways: false, back: false },
+            { tile: tiles[3], sideways: false, back: true },
+        ];
     }
-  }
 
-  if (meld.type === "shominkan") {
-    // 小明槓 → ポン面子の横向き牌の上に重ねる
-    const base = getMeldTilesForRender({
-      type: "pon",
-      tiles: meld.tiles.slice(0, 3),
-      from: meld.from
-    });
+    if(meld.type === "shominkan"){
 
-    const added = meld.tiles[3];
+        const baseTiles = tiles.slice(0, 3);
+        const addedTile = tiles[3];
+        const baseItems = placeCalledTile(baseTiles.slice(0, 2), baseTiles[2], meld.from);
 
-    return base.map((obj, i) => {
-      if (obj.rotate) {
-        return {
-          tile: obj.tile,
-          rotate: true,
-          stacked: {
-            tile: added,
-            rotate: true // 上に重ねる牌
-          }
-        };
-      }
-      return obj;
-    });
-  }
+        return baseItems.map(item => 
+            item.sideways
+                ? {
+                    ...item,
+                    stacked: {
+                        tile: addedTile,
+                        sideways: true
+                    }
+                  }
+                : item
+        );
+    }
 
-  if (meld.type === "ankan") {
-    // 暗槓 → 中2枚を裏向きにする
-    return [
-      { tile: tiles[0], rotate: false },
-      { tile: null,   rotate: false, dark: true },
-      { tile: null,   rotate: false, dark: true },
-      { tile: tiles[3], rotate: false }
-    ];
-  }
 }
 
+
+export function updateMelds(viewPlayers){
+
+    viewPlayers.forEach(p => {
+        const areaId = 
+            p.position === "bottom"
+                ? "player-melds"
+                : `opponent${p.relativeIndex}-melds`;
+
+        const area = document.getElementById(areaId);
+    
+        // 描画前に初期化する
+        area.classList.remove("meld-top", "meld-right", "meld-bottom", "meld-left");
+        area.classList.add(`meld-${p.position}`);
+        area.innerHTML = "";
+
+        p.melds.forEach(meld => {
+
+            const renderTiles = getMeldTilesForRender(meld);
+
+            renderTiles.forEach(obj => {
+                // back: trueの牌（暗槓の両端の牌）はback.pngで描画、それ以外はそのまま
+                const img = obj.back ? createBackImg() : createTileElement(obj.tile);
+
+                // sidways: trueの牌（副露宣言した牌）は横向きにする
+                if(obj.sideways){
+                    img.style.transform = "rotate(-90deg)";
+                }
+
+                area.appendChild(img);
+
+                // 小明槓では横向きの牌の上に宣言牌を横向きにして重ねる
+                if(obj.stacked){
+
+                    const stackedImg = createTileElement(obj.stacked.tile);
+                    stackedImg.style.transform = "rotate(-90deg)";
+                    stackedImg.classList.add("shominkan-stacked");
+                    area.appendChild(stackedImg);
+                }
+            });
+        });
+    });
+}
 
 // 牌要素作成
 export function createTileElement(tile) {
@@ -254,57 +293,6 @@ export function createTileElement(tile) {
   img.className = "tile";
   return img;
 }
-
-// 描画
-export function updateMelds(game) {
-  const area = document.getElementById("player-melds");
-  area.innerHTML = "";
-
-  const p = game.players[0];
-
-  p.melds.forEach(meld => {
-    const renderTiles = getMeldTilesForRender(meld);
-
-    renderTiles.forEach(obj => {
-      const img = createTileElement(obj.tile);
-
-      if (obj.rotate) {
-        img.style.transform = "rotate(-90deg)";
-      }
-
-      if (obj.dark) {
-        img.classList.add("tile-dark");
-      }
-
-      area.appendChild(img);
-
-      
-      // 小明槓の牌描画
-      if (obj.stacked) {
-        const stackedImg = createTileElement(obj.stacked.tile);
-        stackedImg.style.transform = "rotate(-90deg)";
-        stackedImg.classList.add("shominkan-stacked");
-        area.appendChild(stackedImg);
-      }
-    });
-  });
-}
-
-/* 副露後の牌描画*/
-export function updateCalledMelds(players) {
-  const area = document.getElementById("player-melds");
-  area.innerHTML = "";
-
-  const p = players[0];
-
-  p.melds.forEach(m => {
-    m.tiles.forEach(tile => {
-      const img = createTileElement(tile);
-      area.appendChild(img);
-    });
-  });
-}
-
 
 /* 北抜き後の牌描画*/
 export function updateNorthTiles(viewPlayers = []) {
