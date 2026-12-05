@@ -1,7 +1,8 @@
 // action.js
 
 import { judgeYaku } from "./yaku.js";
-import { sameTile, getRiichiCandidates } from "./rules.js";
+import { sameTile, getRiichiCandidates, resolveCallFrom } from "./rules.js";
+import { removeTilesFromHand } from "./UI.js";
 
 
 // ----------
@@ -60,35 +61,32 @@ export function onCancelRiichi(game, playerIndex = 0){
 export function onPon(game, playerIndex, tile) {
   const p = game.players[playerIndex];
 
+  // 副露元のプレイヤーと捨て牌情報を取得
+  const resolved = resolveCallFrom(game, playerIndex);
+  const { tile: calledTile, discarderIndex } = resolved;
 
-  // どの相手から鳴いたか
-  const fromPos = game.players[game.lastDiscarder].position;
-  let from = "top";
-  if (fromPos === "right") from = "right";
-  if (fromPos === "left")  from = "left";
-  if (fromPos === "top")  from = "top";
+  // 手牌と相手の捨て牌エリアから該当牌を取り出す
+  const handTiles = removeTilesFromHand(p, calledTile, 2);
 
-  // 手牌から2枚抜く
-  let removed = 0;
-  for (let i = 0; i < p.hand.length && removed < 2; i++) {
-    if (sameTile(p.hand[i], tile)) {
-      p.hand.splice(i, 1);
-      i--;
-      removed++;
-    }
-  }
-
+  // 副露エリアに面子を追加
   p.melds.push({
     type: "pon",
-    tiles: [tile, tile, tile]
+    tiles: [...handTiles, calledTiles],
+    fromIndex: discarderIndex
   });
 
+  game.sortHand(playerIndex);
+
+  // フラグを消去
   p.isMenzen = false;
-  game.canDoubleRiichi = false;
+  game.isFirstTurn = false;
   game.clearIppatsu();
 
+  // 副露宣言者のターンのDiscardまでスキップする
   game.turn = playerIndex;
   game.state = "Discard";
+
+  return true;
 }
 
 // ----------

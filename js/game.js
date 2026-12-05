@@ -725,7 +725,12 @@ export class Game {
         for(let i = 0; i < this.players.length; i++){
             if(responses[i] === "pon"){
 
-                // ポン処理（保留）
+                // ポン処理
+                const result = onPon(this, i);
+                if(result){
+                    this.broadcastGameState();
+                    this.step();
+                }
                 return;
             }
 

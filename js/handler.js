@@ -74,6 +74,19 @@ export function handleRon(game, playerIndex){
     game.recordCallResponse(playerIndex, "ron");
 }
 
+// ----------
+// ポン
+// ----------
+export function handlePon(game, playerIndex){
+    if(game.state !== "WaitCall") return;
+
+    const p = game.players[playerIndex];
+    if(!p) return;
+
+    // 実行可能アクションを消して、応答結果を記録
+    game.availableActionsByPlayer[playerIndex] = {};
+    game.recordCallResponse(playerIndex, "pon");
+}
 
 // ----------
 // 北抜き

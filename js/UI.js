@@ -143,6 +143,27 @@ export function renderDiscards(playerIndex, discards, position) {
   });
 }
 
+// ----------
+// 副露時に手牌から該当牌を削除
+// ----------
+/**
+ * @param { Player } player - 副露を宣言したプレイヤー
+ * @param { Object } tile - 副露を宣言した牌
+ * @param { Number } count - 副露の種類を表す（ポンは2, カンは3）
+ */
+export function removeTilesFromHand(player, tile, count){
+
+  const taken = [];
+  
+  // 保留: 5s / 5pのポンの場合、赤を含む晒し方かそうでないかを選択させる
+  for(let i = 0; i < player.hand.length && taken.length < count; i++){
+    if(sameTile(player.hand[i], tile)){
+      taken.push(player.hand.splice(i, 1)[0]);
+      i--;
+    }
+  }
+  return taken;
+}
 
 // -------------------------
 // 副露牌表示

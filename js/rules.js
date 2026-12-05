@@ -175,9 +175,18 @@ export function missedRonFuriten(game, playerIndex){
 // ----------
 // 同じ種類の牌かを判定
 // ----------
-export function sameTile(t1, t2){
+export function sameTile(t1, t2, matchRed = false){
   if(!t1 || !t2) return false;
-  return t1.suit === t2.suit && t1.value === t2.value;
+
+  // 同じ種類であるか
+  const isSameKind =  t1.suit === t2.suit
+                   && t1.value === t2.value;
+  if(!isSameKind) return false;
+
+  // 第三引数がtrueなら赤ドラかどうかも判定
+  if(matchRed){
+    return t1.red === t2.red;
+  }
 }
 
 
@@ -234,3 +243,34 @@ export function calcNotenPenalty(game){
   this.updateUI();
 
 }
+
+
+// ----------
+// どのプレイヤーから副露したかを判定する
+// ----------
+export function resolveCallFrom(game, callerIndex){
+
+    // WaitCallになっている牌を取得
+    const discarder = game.players[game.lastDiscarder];
+    const tile = discarder.pendingDiscard.discardTile;
+
+    // 捨て牌エリアにある最後の牌を取得
+    const lastIndex = discarder.discards.length - 1;
+    const lastDiscard = discarder.discards[lastIndex];  // 捨て牌エリアにある最後の牌
+
+    // （赤かどうかも含め）完全に同じ牌か判定
+    if(sameTile(lastDiscard, tile, true)){
+      // 捨て牌から削除
+      discarder.discards.splice(lastIndex, 1);
+      discarder.pendingDiscard = null;
+    }
+
+    return {
+      tile,
+      callerIndex,
+      discarderIndex
+    }
+
+}
+
+
