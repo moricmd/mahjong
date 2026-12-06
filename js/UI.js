@@ -297,11 +297,9 @@ export function updateMelds(viewPlayers){
                     meldGroup.appendChild(stackedImg);
                 }
 
-                meldGroup.appendChild(tileWrapper);
             });
+            area.appendChild(meldGroup);
         });
-
-        area.appendChild(meldGroup);
     });
 }
 
