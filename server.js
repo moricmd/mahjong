@@ -143,6 +143,8 @@ io.on("connection", (socket) => {
         const args = entry.args;
         pendingRoundAcks.delete(game);
 
+        console.log("次の局へ移動: args = ", args);
+
         game.state = "NextRound";
         game.nextRound(args);
     }

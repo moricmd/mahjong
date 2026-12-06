@@ -68,7 +68,7 @@ export function initPvPClient(socket, { showScreen, getAutoSort }) {
       const args = state.nextRoundArgs;
       if (args.isDraw) {
         alert(`流局\n本場: ${args.honba ?? 0}`);
-      } else if (args.winResult) {
+      } else if (args.winPayload) {
         const win = args.winPayload;
         const label = win.type === "tsumo" ? "ツモ" : "ロン";
         const yakuText = (win.yakuList || []).join(" / ");
