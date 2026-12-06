@@ -116,22 +116,7 @@ export class Game {
         // ----------
         // デバッグ用: 手牌の操作
         // ----------
-        const p = this.players[0];
-        p.hand = [
-            { suit: "pin", value: 1, red: false, type: "wall" },
-            { suit: "pin", value: 1, red: false, type: "wall" },
-            { suit: "pin", value: 2, red: false, type: "wall" },
-            { suit: "pin", value: 2, red: false, type: "wall" },
-            { suit: "pin", value: 3, red: false, type: "wall" },
-            { suit: "pin", value: 3, red: false, type: "wall" },
-            { suit: "sou", value: 7, red: false, type: "wall" },
-            { suit: "sou", value: 8, red: false, type: "wall" },
-            { suit: "sou", value: 9, red: false, type: "wall" },
-            { suit: "wind", value: 1, red: false, type: "wall" },
-            { suit: "wind", value: 1, red: false, type: "wall" },
-            { suit: "dragon", value: 1, red: false, type: "wall" },
-            { suit: "dragon", value: 1, red: false, type: "wall" },
-        ];
+        this.presetHand();
 
         this.players.forEach((_, idx) => this.sortHand(idx));
 
@@ -870,6 +855,77 @@ export class Game {
         this.broadcastGameState();
 
     }
+
+    // ----------
+    // デバッグ用: 手牌の作成
+    // ----------
+presetHand(index = 0){
+
+    const targetSpecs = [
+        { suit: "pin", value: 1, red: false, type: "wall" },
+        { suit: "pin", value: 1, red: false, type: "wall" },
+        { suit: "pin", value: 2, red: false, type: "wall" },
+        { suit: "pin", value: 2, red: false, type: "wall" },
+        { suit: "pin", value: 3, red: false, type: "wall" },
+        { suit: "pin", value: 3, red: false, type: "wall" },
+        { suit: "sou", value: 7, red: false, type: "wall" },
+        { suit: "sou", value: 8, red: false, type: "wall" },
+        { suit: "sou", value: 9, red: false, type: "wall" },
+        { suit: "wind", value: 1, red: false, type: "wall" },
+        { suit: "wind", value: 1, red: false, type: "wall" },
+        { suit: "dragon", value: 1, red: false, type: "wall" },
+        { suit: "dragon", value: 1, red: false, type: "wall" },
+    ];
+
+    const p = this.players[index];
+    if (!p) return false;
+
+    const usedWallIndices = new Set();
+    const pickedTiles = [];
+
+    for(const spec of targetSpecs){
+
+        const foundIndex = this.wall.findIndex((tile, idx) =>
+            idx >= this.wallIndex &&
+            !usedWallIndices.has(idx) &&
+            tile &&
+            tile.suit === spec.suit &&
+            tile.value === spec.value &&
+            (spec.red === undefined || tile.red === spec.red)
+        );
+
+        if(foundIndex === -1){
+            console.log(
+                `%c[Reject: presetHand] 山に ${spec.suit}:${spec.value} (red=${spec.red}) が不足`,
+                "color: #e44848;"
+            );
+            return false;
+        }
+
+        usedWallIndices.add(foundIndex);
+        pickedTiles.push(this.wall[foundIndex]);
+    }
+
+    const oldHand = [...p.hand];
+    let returnCursor = this.wallIndex;
+
+    for(const oldTile of oldHand){
+        while(returnCursor < this.wall.length && usedWallIndices.has(returnCursor)){
+            returnCursor++;
+        }
+        if(returnCursor < this.wall.length){
+            this.wall[returnCursor] = oldTile;
+            returnCursor++;
+        }
+    }
+
+    this.wall = this.wall.filter((tile, idx) => idx < this.wallIndex || !usedWallIndices.has(idx));
+    p.hand = pickedTiles;
+
+    this.sortHand(index);
+    console.log(`%c[presetHand] プレイヤー${index}に手牌をセット`, "color: #4b88c2;");
+    return true;
+}
     
 
     // ----------
@@ -908,8 +964,6 @@ export class Game {
 
         console.log(`[nextDrawSelect] 次のツモ牌を${JSON.stringify(this.wall[targetIndex])}に設定, "color: #4b88c2;`);
         return true;
-
-
 
     }
 
