@@ -273,7 +273,7 @@ function renderGameState(socket, state, viewPlayers, autoSort) {
   }
 
   // 副露時の面子の描画
-  updateMelds(viewPlayers);
+  updateMelds(viewPlayers, state.myIndex);
 
   // 北抜きエリアの描画・更新
   updateNorthTiles(viewPlayers);

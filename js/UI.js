@@ -244,7 +244,7 @@ export function getMeldTilesForRender(meld) {
 }
 
 
-export function updateMelds(viewPlayers){
+export function updateMelds(viewPlayers, myIndex){
 
     viewPlayers.forEach(p => {
         const areaId = 
