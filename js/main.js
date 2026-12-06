@@ -15,7 +15,7 @@ autoSortBtn.textContent = "自動整理：ON";
 
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach((s) => (s.style.display = "none"));
-  document.getElementById(id).style.display = "block";
+  document.getElementById(id).style.display = "flex";
 }
 
 
