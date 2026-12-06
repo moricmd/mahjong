@@ -28,6 +28,7 @@ body {
   margin-top: 50px;
 
   border-radius: 10px;
+  box-shadow: none;
 
   background-color: #4b88c2;
 }
@@ -38,10 +39,10 @@ body {
   font-size: 30px;
 
   border-radius: 4px;
+  box-shadow: none;
   background-color: #cc4848; 
 
   margin-bottom: 30px;
-
 }
 
 #cpu-mode {
@@ -50,7 +51,8 @@ body {
   font-size: 30px;
 
   border-radius: 4px;
-
+  box-shadow: none;
+  
   background-color: #29a71d;  
 }
 
