@@ -22,6 +22,8 @@ let waitingPlayers = [];
 let currentGame = null;
 const socketSessionMap = new Map();
 
+const pendingRoundAcks = new Map(); // 保留
+
 
 
 // ----------
@@ -114,7 +116,37 @@ io.on("connection", (socket) => {
         );
     });
 
+    // 
+    // 保留: 和了結果をalertで出して次の局へ
+    // 
+    socket.on("ackNextRound", (nextRoundArgs) => {
+    const session = socketSessionMap.get(socket.id);
+    if (!session) return;
 
+    const { game, playerIndex } = session;
+    if (game.state !== "EndRound") return;
+
+    let entry = pendingRoundAcks.get(game);
+    if (!entry) {
+        entry = {
+        acks: new Set(),
+        args: nextRoundArgs ?? { renchan: false, winnerIndex: null, isDraw: false }
+        };
+        pendingRoundAcks.set(game, entry);
+    } else if (nextRoundArgs) {
+        entry.args = nextRoundArgs;
+    }
+
+    entry.acks.add(playerIndex);
+
+    if (entry.acks.size >= game.players.length) {
+        const args = entry.args;
+        pendingRoundAcks.delete(game);
+
+        game.state = "NextRound";
+        game.nextRound(args);
+    }
+    });
     // ----------
     // アクションボタン押下時の処理: playerXxxx
     // ----------

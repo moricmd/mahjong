@@ -51,7 +51,8 @@ export class Game {
         this.callResponses = {};
 
         this.lastWinResult = null;
-        this.nextRoundArgs = null;
+
+        this.nextRoundAcks = new Set();
 
         this.initGame();
     }
@@ -126,6 +127,43 @@ export class Game {
     }
 
 
+    startNewHand(){
+        this.buildWall();
+        this.wallIndex = 0;
+        this.turnCount = 0;
+        this.isFirstTurn = true;
+        this.lastDiscarder = null;
+        this.callResponses = {};
+        this.availableActionsByPlayer = {};
+
+        for(const p of this.players){
+
+            p.hand = [];
+            p.discards = [];
+            p.melds = [];
+            p.northCount = 0;
+            p.isRiichi = false;
+            p.isWaitingRiichi = false;
+            p.isDoubleRiichi = false;
+            p.isIppatsu = false;
+            p.isMenzen = true;
+            p.isTenpai = false;
+            p.waitingTiles = [];
+            p.isFuriten = false;
+            p.furitenType = "none";
+            p.canCallRon = false;
+            p.ronResult = null;
+            p.tsumoResult = null;
+            p.pendingDiscard = null;
+
+        }
+
+        this.rotatePlayerWinds();
+        this.turn = this.dealer;
+        this.state = "TurnStart";
+        this.deal();
+    }
+
     // ----------
     // 自動理牌
     // ----------
@@ -182,7 +220,7 @@ export class Game {
     // ----------
     // プレイヤーの状態の送信
     // ----------
-    broadcastGameState(){
+    broadcastGameState(extra = {}){
 
         this.roomSockets.forEach((socket, index) => {
 
@@ -192,6 +230,7 @@ export class Game {
                 turn: this.turn,
                 state: this.state,
                 availableActions: this.availableActionsByPlayer?.[index] ?? null, 
+                ...extra,
 
                 playersInfo: this.players.map((p, i) => ({
                     score: p.score,
@@ -226,8 +265,15 @@ export class Game {
                 this.deal();
                 break;
 
+            case "NextRound":
+                this.broadcastGameState();
+                break;
+
             case "EndRound":
                 this.broadcastGameState();
+                break;
+
+            case "EndGame":
                 break;
 
             // ----------
@@ -268,13 +314,6 @@ export class Game {
     // TurnStart
     // ----------
     onTurnStart(){
-
-        if(this.wallIndex >= this.wall.length){
-
-            this.state = "EndRound";
-            this.step();
-            return;
-        }
 
         this.state = "Draw";
         this.step();
@@ -738,6 +777,23 @@ export class Game {
     // ----------
     onNextTurn(){
 
+        // ツモ牌がない（流局）
+        if(this.wallIndex >= this.wall.length){
+
+            const parentTenpai = isTenpaiNow(this, this.dealer);
+
+            const nextRoundArgs = {
+                renchan: parentTenpai,
+                winnerIndex: null,
+                winPayload: null,
+                isDraw: true
+            };
+
+            this.state = "EndRound";
+            this.broadcastGameState({ nextRoundArgs });
+            return;
+        }
+
         this.turn = (this.turn + 1) % this.players.length;
         this.state = "TurnStart";
         this.step();
@@ -786,15 +842,25 @@ export class Game {
         p.tsumoResult = null;
         this.availableActionsByPlayer = {};
 
-        // 次局に渡すデータ
-        this.nextRoundArgs = {
-            renchan,       // 和了者が親か（連荘するか）
-            winnerIndex,   // 和了者のインデックス
-            isDraw: false  // 流局か
+        // 和了結果
+        const winPayload = {
+            type: "tsumo", // ツモの場合は "tsumo"
+            winnerIndex,
+            han: yakuResult.han,
+            fu: yakuResult.fu,
+            yakuList: yakuResult.yakuList,
+            score: gainScore
         };
 
-        this.state = "NextRound";
-        this.broadcastGameState();
+        // 次局に渡すデータ
+        const nextRoundArgs = {
+            renchan,       // 和了者が親か（連荘するか）
+            winnerIndex,   // 和了者のインデックス
+            winPayload,    // 和了結果
+            isDraw: false  // 流局か
+        };
+        this.state = "EndRound";
+        this.broadcastGameState({ nextRoundArgs });
     }
 
     // ロン
@@ -844,18 +910,133 @@ export class Game {
         });
         this.availableActionsByPlayer = {};
 
+        // 和了結果
+        const winPayload = {
+            type: "ron",
+            winnerIndex,
+            han: yakuResult.han,
+            fu: yakuResult.fu,
+            yakuList: yakuResult.yakuList,
+            score: gainScore
+        };
+
         // 次局に渡すデータ
-        this.nextRoundArgs = {
+        const nextRoundArgs = {
             renchan,
             winnerIndex,
+            winPayload,
             isDraw: false
         };
 
-        this.state = "NextRound";
-        this.broadcastGameState();
+        this.state = "EndRound";
+        this.broadcastGameState({ nextRoundArgs });
 
     }
 
+
+// ----------
+// NextRound
+// ----------
+nextRound( args = { renchan, winnerIndex, isDraw }){
+
+    const parent = this.dealer;
+    const parentTenpai = isTenpaiNow(this, parent);
+    const { renchan, winnerIndex, isDraw } = args;
+
+    // 飛び終了
+    if(this.players.some(p => p.score < 0)){
+
+        this.state = "EndGame";
+        this.step();
+        return;
+    }
+
+    // 南入後は40000点以上のプレイヤーが現れたら即座に終了
+    if(this.round >= 2 && this.hasPlayerOver40000()){
+        // 保留: 同点のプレイヤーがいる場合の裁定
+
+        this.state = "EndGame";
+        this.step();
+        return;
+    }
+
+    // 本場処理
+    if(isDraw){
+        // 流局なら積み棒を増やす
+        this.honba += 1;
+    } else if(winnerIndex === parent){
+        // 親の和了なら積み棒を増やす
+        this.honba += 1;
+    } else {
+        // 子の和了なら子が総取りしてリセット
+        this.honba = 0;
+    }
+
+    // 連荘判定
+    const isRenchan =
+        renchan                       // renchan = true または
+        || winnerIndex === parent     // 和了者が親である または
+        || (isDraw && parentTenpai);  // 親が聴牌して流局
+
+    const isEast3 = (this.round === 1 && this.kyoku === 3);
+
+    if(isRenchan){
+        // オーラス終了時親が40000点以上ならあがりやめ・聴牌やめできる
+        if(isEast3 && this.players[parent].score >= 40000){
+            this.state = "EndGame";
+            this.step();
+            return;
+        }
+
+        // 連荘なら親を変えずに次の局へ
+        this.startNewHand();
+        return;
+    }
+
+    if(isEast3){
+
+        // オーラス終了時40000点以上のプレイヤーがいるなら終了
+        if(this.hasPlayerOver40000()){
+
+            this.state = "EndGame";
+            this.step();
+            return;
+        }
+
+        // いなければ南入
+        this.round = 2;
+        this.kyoku = 1;
+        this.dealer = (this.dealer + 1) % 3;
+        this.startNewHand();
+        return; 
+    }
+
+    // 通常の局終了
+    this.dealer = (this.dealer + 1) % 3;
+    this.kyoku += 1;
+
+    // 南3局終了時にも40000点以上のプレイヤーがいないなら強制終了(西入はしない)
+    if(this.round === 2 && this.kyoku > 3){
+        this.state = "EndGame";
+        this.step();
+        return;
+    }
+
+    this.startNewHand();
+}
+
+// 保留: 同点のプレイヤーがいる場合の裁定
+hasPlayerOver40000(){
+    return this.players.some(p => p.score >= 40000);
+}
+
+rotatePlayerWinds() {
+    const windMap = { 0: 1, 1: 2, 2: 3 };
+    for (let i = 0; i < this.players.length; i++) {
+        const relativePos = (i - this.dealer + 3) % 3;
+        this.players[i].wind = windMap[relativePos];
+    }
+}
     // ----------
     // デバッグ用: 手牌の作成
     // ----------
@@ -975,7 +1156,20 @@ presetHand(index = 0) {
         return true;
 
     }
+//
+// 保留: 和了結果を通知して確認を待つ
+//
+onAckNextRound(playerIndex) {
+  if (this.state !== "NextRound") return;
 
+  this.nextRoundAcks.add(playerIndex);
+
+  // 3人全員が確認したら次局へ進める
+  if (this.nextRoundAcks.size >= this.players.length) {
+    this.nextRoundAcks.clear();
+    this.nextRound();
+  }
+}
 }
 
 

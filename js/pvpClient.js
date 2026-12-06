@@ -13,7 +13,7 @@ import { renderActionButtons } from "./buttonUI.js";
 import { getSeatPosition } from "./rules.js";
 
 let currentState = null;  // サーバーのGameインスタンスのステートを保持する変数
-
+let shownEndRoundKey = null;
 /**
  * 対人戦クライアント側のSocketイベントと画面描画を初期化する
  * @param { Socket } socket - Socket.io クライアントインスタンス
@@ -58,9 +58,40 @@ export function initPvPClient(socket, { showScreen, getAutoSort }) {
 
     const viewPlayers = buildViewPlayers(state);
     renderGameState(socket, currentState, viewPlayers, getAutoSort());
-  });
-}
 
+    // 保留: alertを出して確認が済んだら次局へ
+  if (state.state === "EndRound" && state.nextRoundArgs) {
+    const key = `${state.round}-${state.kyoku}-${state.wallIndex}-${state.nextRoundArgs.isDraw}`;
+    if (shownEndRoundKey !== key) {
+      shownEndRoundKey = key;
+
+      const args = state.nextRoundArgs;
+      if (args.isDraw) {
+        alert(`流局\n本場: ${args.honba ?? 0}`);
+      } else if (args.winResult) {
+        const win = args.winPayload;
+        const label = win.type === "tsumo" ? "ツモ" : "ロン";
+        const yakuText = (win.yakuList || []).join(" / ");
+        alert(
+          `プレイヤー${win.winnerIndex} ${label}\n` +
+          `han= ${win.han}\n` +
+          `fu= ${win.fu}\n` +
+          `yaku= ${yakuText}\n` +
+          `score= ${win.score}`
+        );
+      }
+
+      socket.emit("ackNextRound", args);
+    }
+  } else if (state.state !== "EndRound") {
+    shownEndRoundKey = null;
+  }
+  });
+
+
+
+
+}
 
 
 /**
