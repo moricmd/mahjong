@@ -14,6 +14,7 @@ import { getSeatPosition } from "./rules.js";
 
 let currentState = null;  // サーバーのGameインスタンスのステートを保持する変数
 let shownEndRoundKey = null;
+let fixedSeatPositions = null;  // 東1局での座り順を保持するマップ
 /**
  * 対人戦クライアント側のSocketイベントと画面描画を初期化する
  * @param { Socket } socket - Socket.io クライアントインスタンス
@@ -25,6 +26,8 @@ export function initPvPClient(socket, { showScreen, getAutoSort }) {
   // ゲーム開始通知（3人揃って画面切り替え）
   socket.on("gameStart", (data) => {
     console.log("ゲーム開始", data);
+
+    fixedSeatPositions = null;
 
 
     // リサイズ時にgame-screenをタブの大きさに追従させる
@@ -98,7 +101,6 @@ export function initPvPClient(socket, { showScreen, getAutoSort }) {
  * サーバーの絶対インデックス（0, 1, 2）の情報を、
  * 自分（bottom）を先頭にしたクライアント表示用配列に変換する
  */
-let fixedSeatPositions = null;  // 東1局での座り順を保持するマップ
 function buildViewPlayers(state) {
   const myIndex = state.myIndex;
   const myWind = state.playersInfo[myIndex].wind;
@@ -119,7 +121,7 @@ function buildViewPlayers(state) {
       ...info,
       serverIndex: targetIndex,
       relativeIndex: offset,
-      position: getSeatPosition(myWind, info.wind),
+      position: fixedSeatPositions[targetIndex],
       hand: offset === 0 ? state.myHand : new Array(info.handCount).fill(null)
     });
   }
