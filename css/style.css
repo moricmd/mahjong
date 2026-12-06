@@ -24,7 +24,7 @@ body {
 #start-btn {
   width: 250px;
   height: 60px;
-  font-size: 30px;
+  font-size: 20px;
   margin-top: 50px;
 
   border: none;
@@ -36,9 +36,9 @@ body {
 }
 
 #pvp-mode {
-  width: 150px;
+  width: 120px;
   height: 60px;
-  font-size: 30px;
+  font-size: 20px;
 
   border: none;
   border-radius: 8px;
@@ -50,9 +50,9 @@ body {
 }
 
 #cpu-mode {
-  width: 150px;
+  width: 120px;
   height: 60px;
-  font-size: 30px;
+  font-size: 20px;
 
   border: none;
   border-radius: 8px;
