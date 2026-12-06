@@ -63,6 +63,10 @@ export function onPon(game, playerIndex, tile) {
 
   // 副露元のプレイヤーと捨て牌情報を取得
   const resolved = resolveCallFrom(game, playerIndex);
+  if(!resolved){
+    console.log("%c[Reject: onPon] 副露対象の捨て牌が見つからない", "color: #e44848;");
+    return false;
+  }
   const { tile: calledTile, discarderIndex } = resolved;
 
   // 手牌と相手の捨て牌エリアから該当牌を取り出す
@@ -71,7 +75,7 @@ export function onPon(game, playerIndex, tile) {
   // 副露エリアに面子を追加
   p.melds.push({
     type: "pon",
-    tiles: [...handTiles, calledTiles],
+    tiles: [...handTiles, calledTile],
     fromIndex: discarderIndex
   });
 
@@ -401,6 +405,7 @@ export function canCallForOpponent(game, playerIndex){
 
   // 捨て牌と同種の牌が手牌に何枚あるかを調べる
   const tile = pending.discardTile;
+  console.log("判定対象のhand:", p.hand, "捨て牌:", tile);
   const matchedCount = p.hand.filter(t => sameTile(t, tile)).length;
 
 
