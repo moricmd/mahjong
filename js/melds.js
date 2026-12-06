@@ -3,9 +3,24 @@
 // -------------------------------------------------------------------------
 // 牌の並び順定義
 // -------------------------------------------------------------------------
-const suitOrder = { man: 0, pin: 1, sou: 2, wind: 3, dragon: 4 };
-const windOrder = { east: 1, south: 2, west: 3, north: 4 };
-const dragonOrder = { white: 1, green: 2, red: 3 };
+const suitOrder = {
+    man: 0,    // 萬子
+    pin: 1,    // 筒子
+    sou: 2,    // 索子
+    wind: 3,   // 風牌
+    dragon: 4  // 三元牌
+};
+const windOrder = {
+    1: 0,  // 東
+    2: 1,  // 南
+    3: 2,  // 西
+    4: 3   // 北
+};
+const dragonOrder = {
+    1: 0,  // 白
+    2: 1,  // 發
+    3: 2   // 中
+};
 
 /**
  * 手牌（配列）を受け取り、ルール通りに並び替えた新しい配列を返す
@@ -39,25 +54,34 @@ export function sortTiles(tiles) {
 
 /**
  * 手牌を「雀頭」と「4つの面子」に分解する関数
- * @param {Array} tiles - 門前の手牌配列
+ * @param {Array} tiles - 副露した面子以外の手牌
  * @param {Array} declaredMelds - 既に副露しているリスト
  */
-export function decomposeHand(tiles, declaredMelds = []) {
+export function decomposeHand(tiles, declardMelds){
+  const openCount = declaredMelds.length;
+  const requiredHandMelds = 4 - openCount;
+
+  if (requiredHandMelds < 0) return null;
+  if (tiles.length !== requiredHandMelds * 3 + 2) return null;
+
   const sorted = sortTiles(tiles);
   const pairCandidates = getUniquePairs(sorted);
 
   for (const pair of pairCandidates) {
     const rest = removeTiles(sorted, pair, 2);
-    const melds = dfsDecompose(rest);
-    if (melds) {
+    const handMelds = dfsDecompose(rest);
+    if (handMelds && handMelds.length === requiredHandMelds) {
       return {
         jantou: pair,
-        melds: [...melds.map(m => ({ ...m, isOpen: false })), ...declaredMelds]
+        melds: [
+          ...handMelds.map((m) => ({ ...m, isOpen: false })),
+          ...declaredMelds
+        ]
       };
     }
   }
 
-  return null; // 和了形ではない
+  return null;
 }
 
 function dfsDecompose(tiles) {
