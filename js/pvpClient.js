@@ -116,12 +116,13 @@ function buildViewPlayers(state) {
   for (let offset = 0; offset < 3; offset++) {
     const targetIndex = (myIndex + offset) % 3;
     const info = state.playersInfo[targetIndex];
+    const assignedPosition = fixedSeatPositions[targetIndex]
 
     viewPlayers.push({
       ...info,
       serverIndex: targetIndex,
       relativeIndex: offset,
-      position: fixedSeatPositions[targetIndex],
+      position: assignedPosition,
       hand: offset === 0 ? state.myHand : new Array(info.handCount).fill(null)
     });
   }

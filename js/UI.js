@@ -266,7 +266,7 @@ export function updateMelds(viewPlayers){
                 p => p.serverIndex === meld.fromIndex
             );
 
-            const fromPos = getSeatPosition(p.wind, discarderView.wind);
+            const fromPos = discarderView.position;
             console.log("副露者: ", p.wind, "鳴かれたプレイヤー: ", discarderView.wind, "from: ", fromPos);
 
             const renderTiles = getMeldTilesForRender({
@@ -301,6 +301,7 @@ export function updateMelds(viewPlayers){
 
                         case "right":
                             img.style.marginLeft = "7px";
+                            break;
                         
                         case "top":
                             img.style.margin = "0 7px";
