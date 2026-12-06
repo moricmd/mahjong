@@ -538,6 +538,18 @@ body {
   gap: 4px;
 }
 
+.meld-group {
+  display: inline-flex;
+  align-items: flex-end;
+  position: relative;
+}
+
+.meld-group .tile {
+  flex-shrink: 0;
+  width: calc(40px * 0.7);
+  height: calc(60px * 0.7);
+}
+
 
 /* 北抜きエリア */
 .north-area {
