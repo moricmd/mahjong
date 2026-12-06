@@ -286,9 +286,26 @@ export function updateMelds(viewPlayers){
                     const tileHeight = 60 * 0.7;  // 牌の高さ
                     const tileWidth = 40 * 0.7;   // 牌の幅
 
-                    // その場で回転させると高さが揃わないため、下にずらす
+                    // y軸方向にはoffsetだけ不足し、x軸方向にはoffsetだけめり込む
                     const offset = (tileHeight / 2) - (tileWidth / 2);
+
+                    // y軸方向にずらす
                     img.style.transform = `translate(0, ${offset}px) rotate(-90deg)`;
+
+                    // x軸方向には副露先によってずらす向きを決める
+                    switch(fromPos){
+
+                        case "left":
+                            img.style.marginRight = "7px";
+                            break;
+
+                        case "right":
+                            img.style.marginLeft = "7px";
+                        
+                        case "top":
+                            img.style.margin = "0 7px";
+                            break;
+                    }
                 }
 
                 meldGroup.appendChild(img);
