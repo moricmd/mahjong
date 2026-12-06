@@ -7,7 +7,8 @@ import {
   updateTableInfo,
   updateTurnIndicator,
   updateMelds,
-  updateNorthTiles
+  updateNorthTiles,
+  updateCounterArea
 } from "./UI.js";
 import { renderActionButtons } from "./buttonUI.js";
 import { getSeatPosition } from "./rules.js";
@@ -276,6 +277,9 @@ function renderGameState(socket, state, viewPlayers, autoSort) {
 
   // 北抜きエリアの描画・更新
   updateNorthTiles(viewPlayers);
+
+  // 積み棒と供託の表示の更新
+  updateCounterArea(state);
 
   // ターン表示とレイアウト更新
   const relativeTurn = viewPlayers.findIndex(p => p.serverIndex === state.turn);

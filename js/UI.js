@@ -356,16 +356,16 @@ export function updateNorthTiles(viewPlayers = []) {
 // ----------
 // 積み棒・供託の更新
 // ----------
-export function updateCounterArea(game){
+export function updateCounterArea(state){
 
   const honbaEl = document.getElementById("honba-count");
   if(honbaEl){
-    honbaEl.textContent = game.honba;
+    honbaEl.textContent = state.honba;
   }
 
   const kyotakuEl = document.getElementById("kyotaku-count");
   if(kyotakuEl){
-    kyotakuEl.textContent = game.kyotaku;
+    kyotakuEl.textContent = state.kyotaku;
   }
 }
 

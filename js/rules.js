@@ -247,13 +247,8 @@ export function calcNotenPenalty(game){
         p.score -= 2000;
         console.log(`%c[calcNotenPenalty] ノーテン: プレイヤー${i}\n-2000点`, "color: #4b88c2;");
       }
-      
     });
-
   }
-
-  this.updateUI();
-
 }
 
 

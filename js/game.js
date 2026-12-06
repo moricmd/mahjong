@@ -10,7 +10,8 @@ import { onRiichi, onCancelRiichi, onPon, onKan, onAnkan, onDaiminkan, onShomink
         } from "./action.js";
 import { checkTenpai, isTenpaiNow, getRiichiCandidates,
          sameTile,
-         checkDiscardFuriten, missedRonFuriten
+         checkDiscardFuriten, missedRonFuriten,
+         calcNotenPenalty
         } from "./rules.js";
 
 export class Game {
@@ -246,7 +247,9 @@ export class Game {
                 wallLength: this.wall.length,
                 wallIndex: this.wallIndex,
                 round: this.round,
-                kyoku: this.kyoku
+                kyoku: this.kyoku,
+                honba: this.honba,
+                kyotaku: this.kyotaku
             };
 
             socket.emit("updateGameState", playerState);
@@ -943,6 +946,11 @@ nextRound( args = { renchan, winnerIndex, isDraw }){
     const parentTenpai = isTenpaiNow(this, parent);
     const { renchan, winnerIndex, isDraw } = args;
 
+    // ノーテン罰符
+    if(isDraw){
+        calcNotenPenalty(this);
+    }
+    
     // 飛び終了
     if(this.players.some(p => p.score < 0)){
 
