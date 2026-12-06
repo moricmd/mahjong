@@ -262,8 +262,8 @@ function updateActionButtonsPosition(player0Pos){
     const handWrapper = document.getElementById("player-wrapper");
     if(!el || !player0Pos) return;
 
-    // const halfHandWidth = (40 * 14) / 2;   // 手牌全体の半分の幅
-    const halfHandWidth = handWrapper.offsetWidth / 2;
+    const halfHandWidth = (40 * 14) / 2;   // 手牌全体の半分の幅
+    // const halfHandWidth = handWrapper.offsetWidth / 2;
     const tileHeight = 60;                 // 牌のheight
     const tileWidth = 40;
     const actionWidth = el.offsetWidth;    // ボタン表示領域のwidth 
