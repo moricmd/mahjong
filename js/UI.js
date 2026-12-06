@@ -166,7 +166,7 @@ export function removeTilesFromHand(player, tile, count){
   return taken;
 }
 
-function placeCalledTile(handTiles, calledTile, from){
+export function placeCalledTile(handTiles, calledTile, from){
 
     // 牌オブジェクトを区別する（sidewaysは横向きにするかを表す）
     const rotatedCalled = { tile: calledTile, sideways: true };            // 副露を宣言した牌
@@ -196,7 +196,7 @@ function placeCalledTile(handTiles, calledTile, from){
 // -------------------------
 // 副露牌表示
 // -------------------------
-function getMeldTilesForRender(meld) {
+export function getMeldTilesForRender(meld) {
 
     const tiles = [...meld.tiles];
 
@@ -261,8 +261,15 @@ export function updateMelds(viewPlayers){
 
         p.melds.forEach(meld => {
 
-            const renderTiles = getMeldTilesForRender(meld);
+            // 副露宣言した相手をviewPlayerから探す
+            const discarderView = viewPlayers.find(
+                p => p.serverIndex === meld.fromIndex
+            );
 
+            const renderTiles = getMeldTilesForRender(
+                { ...meld, 
+                  from: discarderView.position
+                });
             renderTiles.forEach(obj => {
                 // back: trueの牌（暗槓の両端の牌）はback.pngで描画、それ以外はそのまま
                 const img = obj.back ? createBackImg() : createTileElement(obj.tile);
