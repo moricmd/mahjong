@@ -283,7 +283,12 @@ export function updateMelds(viewPlayers){
 
                 // sidways: trueの牌（副露宣言した牌）は横向きにする
                 if(obj.sideways){
-                    img.style.transform = "rotate(-90deg)";
+                    const tileHeight = 60 * 0.7;  // 牌の高さ
+                    const tileWidth = 40 * 0.7;   // 牌の幅
+
+                    // その場で回転させると高さが揃わないため、下にずらす
+                    const offset = (tileHeight / 2) - (tileWidth / 2);
+                    img.style.transform = `translate(0, ${offset}px) rotate(-90deg)`;
                 }
 
                 meldGroup.appendChild(img);
