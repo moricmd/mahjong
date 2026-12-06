@@ -159,6 +159,13 @@ io.on("connection", (socket) => {
         handleNorth(session.game, session.playerIndex);
     });
     
+    // ポン
+    socket.on("playerPon", () => {
+        const session = socketSessionMap.get(socket.id);
+        if(!session) return;
+
+        handlePon(session.game, session.playerIndex);
+    });
 
     // スキップ
     socket.on("playerSkip", () => {
