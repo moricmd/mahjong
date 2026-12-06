@@ -277,6 +277,7 @@ export class Game {
                 break;
 
             case "EndGame":
+                alert("ゲーム終了（仮）");
                 break;
 
             // ----------
@@ -950,7 +951,7 @@ nextRound( args = { renchan, winnerIndex, isDraw }){
     if(isDraw){
         calcNotenPenalty(this);
     }
-    
+
     // 飛び終了
     if(this.players.some(p => p.score < 0)){
 
