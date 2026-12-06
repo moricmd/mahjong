@@ -259,6 +259,7 @@ function updateFuritenPosition(player0Pos){
 function updateActionButtonsPosition(player0Pos){
 
     const el = document.getElementById("action-buttons");
+    const handWrapper = document.getElementById("player-wrapper");
     if(!el || !player0Pos) return;
 
     // const halfHandWidth = (40 * 14) / 2;   // 手牌全体の半分の幅
