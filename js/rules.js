@@ -181,12 +181,13 @@ export function sameTile(t1, t2, matchRed = false){
   // 同じ種類であるか
   const isSameKind =  t1.suit === t2.suit
                    && t1.value === t2.value;
-  if(!isSameKind) return false;
 
   // 第三引数がtrueなら赤ドラかどうかも判定
   if(matchRed){
-    return t1.red === t2.red;
+    return (isSameKind && t1.red === t2.red);
   }
+
+  return isSameKind;
 }
 
 
@@ -251,7 +252,8 @@ export function calcNotenPenalty(game){
 export function resolveCallFrom(game, callerIndex){
 
     // WaitCallになっている牌を取得
-    const discarder = game.players[game.lastDiscarder];
+    const discarderIndex = game.lastDiscarder;
+    const discarder = game.players[discarderIndex];
     const tile = discarder.pendingDiscard.discardTile;
 
     // 捨て牌エリアにある最後の牌を取得
