@@ -244,6 +244,15 @@ export function getMeldTilesForRender(meld) {
 }
 
 
+function getRelativeFrom(callerWind, targetWind){
+    const nextWind = (callerWind % 3) + 1;
+    const prevWind = ((callerWind + 1) % 3) + 1;
+
+    if(targetWind === prevWind) return "left";
+    if(targetWind === nextWind) return "right";
+    return "top";
+}
+
 export function updateMelds(viewPlayers, myIndex){
 
     viewPlayers.forEach(p => {
@@ -265,11 +274,11 @@ export function updateMelds(viewPlayers, myIndex){
         p.melds.forEach(meld => {
 
             // 副露宣言した相手をviewPlayerから探す
-            const discarderView = viewPlayers.find(
+            const discarder = viewPlayers.find(
                 p => p.serverIndex === meld.fromIndex
             );
 
-            const fromPos = discarderView.position;
+            const fromPos = getRelativeFrom(p.wind, discarder,wind);
             console.log("副露者: ", p.wind, "鳴かれたプレイヤー: ", discarderView.wind, "from: ", fromPos);
 
             const renderTiles = getMeldTilesForRender({
