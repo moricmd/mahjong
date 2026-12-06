@@ -168,7 +168,7 @@ function updateMeldPosition(players){
     const { cx, cy , yamaWidth } = metrics;
     const handOffset = yamaWidth * 1.7;
     const halfHandWidth = handWrapper.offsetWidth / 2;
-    const extraGap = 150;
+    const extraGap = 100;
 
     players.forEach((player, index) => {
 
@@ -181,7 +181,7 @@ function updateMeldPosition(players){
         let x = cx;
         let y = cy;
 
-        // 副露エリア中心のx座標（手牌の半分の長さ + 150px + 副露エリアの半分の長さ）
+        // 副露エリア中心のx座標（手牌の半分の長さ + 10px + 副露エリアの半分の長さ）
         const baseDx = halfHandWidth + extraGap + (el.offsetWidth / 2);
         const baseDy = handOffset;
         let rotate = 0;
