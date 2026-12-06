@@ -255,7 +255,7 @@ export function updateMelds(viewPlayers, myIndex){
         const area = document.getElementById(areaId);
 
         // 副露者以外は弾く
-        if(p.serverIndex !== myIndex) return;
+        //if(p.serverIndex !== myIndex) return;
     
         // 描画前に初期化する
         area.classList.remove("meld-top", "meld-right", "meld-bottom", "meld-left");
