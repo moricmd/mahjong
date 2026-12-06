@@ -859,71 +859,80 @@ export class Game {
     // ----------
     // デバッグ用: 手牌の作成
     // ----------
-presetHand(index = 0){
-
+presetHand(index = 0) {
     const targetSpecs = [
-        { suit: "pin", value: 1, red: false, type: "wall" },
-        { suit: "pin", value: 1, red: false, type: "wall" },
-        { suit: "pin", value: 2, red: false, type: "wall" },
-        { suit: "pin", value: 2, red: false, type: "wall" },
-        { suit: "pin", value: 3, red: false, type: "wall" },
-        { suit: "pin", value: 3, red: false, type: "wall" },
-        { suit: "sou", value: 7, red: false, type: "wall" },
-        { suit: "sou", value: 8, red: false, type: "wall" },
-        { suit: "sou", value: 9, red: false, type: "wall" },
-        { suit: "wind", value: 1, red: false, type: "wall" },
-        { suit: "wind", value: 1, red: false, type: "wall" },
-        { suit: "dragon", value: 1, red: false, type: "wall" },
-        { suit: "dragon", value: 1, red: false, type: "wall" },
+        { suit: "pin", value: 1, red: false },
+        { suit: "pin", value: 1, red: false },
+        { suit: "pin", value: 2, red: false },
+        { suit: "pin", value: 2, red: false },
+        { suit: "pin", value: 3, red: false },
+        { suit: "pin", value: 3, red: false },
+        { suit: "sou", value: 7, red: false },
+        { suit: "sou", value: 8, red: false },
+        { suit: "sou", value: 9, red: false },
+        { suit: "wind", value: 1, red: false },
+        { suit: "wind", value: 1, red: false },
+        { suit: "dragon", value: 1, red: false },
+        { suit: "dragon", value: 1, red: false },
     ];
 
-    const p = this.players[index];
+    const p = this.players?.[index];
     if (!p) return false;
 
     const usedWallIndices = new Set();
-    const pickedTiles = [];
+    const replacedHandIndices = new Set();
+    const nextHand = [...p.hand];
 
-    for(const spec of targetSpecs){
+    // 1. 山の未ツモ部分から取れる牌だけを探して、該当スロットを置き換える
+    for (let i = 0; i < targetSpecs.length && i < nextHand.length; i++) {
+        const spec = targetSpecs[i];
 
-        const foundIndex = this.wall.findIndex((tile, idx) =>
-            idx >= this.wallIndex &&
-            !usedWallIndices.has(idx) &&
+        const foundIndex = this.wall.findIndex((tile, wallIdx) =>
+            wallIdx >= this.wallIndex &&
+            !usedWallIndices.has(wallIdx) &&
             tile &&
             tile.suit === spec.suit &&
             tile.value === spec.value &&
             (spec.red === undefined || tile.red === spec.red)
         );
 
-        if(foundIndex === -1){
+        if (foundIndex === -1) {
             console.log(
-                `%c[Reject: presetHand] 山に ${spec.suit}:${spec.value} (red=${spec.red}) が不足`,
+                `%c[presetHand] スロット${i}の ${spec.suit}:${spec.value} は山に不足しているためそのまま残す`,
                 "color: #e44848;"
             );
-            return false;
+            continue;
         }
 
         usedWallIndices.add(foundIndex);
-        pickedTiles.push(this.wall[foundIndex]);
+        replacedHandIndices.add(i);
+        nextHand[i] = this.wall[foundIndex];
     }
 
-    const oldHand = [...p.hand];
+    // 2. 置き換えられた元の手牌を、未ツモの山へ戻す
     let returnCursor = this.wallIndex;
-
-    for(const oldTile of oldHand){
-        while(returnCursor < this.wall.length && usedWallIndices.has(returnCursor)){
+    for (const handIdx of replacedHandIndices) {
+        const oldTile = p.hand[handIdx];
+        while (returnCursor < this.wall.length && usedWallIndices.has(returnCursor)) {
             returnCursor++;
         }
-        if(returnCursor < this.wall.length){
+        if (returnCursor < this.wall.length) {
             this.wall[returnCursor] = oldTile;
             returnCursor++;
         }
     }
 
-    this.wall = this.wall.filter((tile, idx) => idx < this.wallIndex || !usedWallIndices.has(idx));
-    p.hand = pickedTiles;
+    // 3. 山から抜き取った牌を除去し、更新した手牌を反映
+    this.wall = this.wall.filter((tile, wallIdx) =>
+        wallIdx < this.wallIndex || !usedWallIndices.has(wallIdx)
+    );
+    p.hand = nextHand;
 
     this.sortHand(index);
-    console.log(`%c[presetHand] プレイヤー${index}に手牌をセット`, "color: #4b88c2;");
+    console.log(
+        `%c[presetHand] プレイヤー${index}の手牌を更新（置き換え: ${replacedHandIndices.size}/${targetSpecs.length}枚）`,
+        "color: #4b88c2;"
+    );
     return true;
 }
     
