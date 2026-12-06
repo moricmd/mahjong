@@ -150,6 +150,76 @@ function updateDiscardPosition(players){
     });
 }
 
+// ----------
+// 副露エリアの位置更新関数
+// ----------
+function updateMeldPosition(players){
+
+    // 
+    //  自分から見て
+    //
+    //  top: 手牌より少し下
+    //  left: 手牌の右端から350px右
+    // 
+
+    const metrics = getTableMetrics();
+    const handWrapper = document.getElementById("player-wrapper");
+
+    const { cx, cy , yamaWidth } = metrics;
+    const handOffset = yamaWidth * 1.7;
+    const halfHandWidth = handWrapper.offsetWidth / 2;
+    const extraGap = 350;
+
+    players.forEach((player, index) => {
+
+        const selector = player.position === "bottom"
+            ? "#player-melds"
+            : `#opponent${index}-melds`;
+
+        const el = document.querySelector(selector);
+
+        let x = cx;
+        let y = cy;
+
+        // 副露エリア中心のx座標（手牌の半分の長さ + 350px + 副露エリアの半分の長さ）
+        const baseDx = halfHandWidth + extraGap + (el.offsetWidth / 2);
+        const baseDy = handOffset;
+        let rotate = 0;
+        switch(player.position){
+
+            case "bottom":
+                x = cx + baseDx;
+                y = cy + baseDy;
+                rotate = 0;
+                break;
+
+            case "top":
+                x = cx - baseDx;
+                y = cy - baseDy;
+                rotate = 180;
+                break;
+
+            case "right":
+                x = cx + baseDy;
+                y = cy - baseDx;
+                rotate = -90;
+                break;
+
+            case "left":
+                x = cx - baseDy;
+                y = cy + baseDx;
+                rotate = 90;
+                break;
+        }
+
+        el.style.position = "absolute";
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.transform = `translate(-50%, -50%) rotate(${rotate}deg)`;
+
+    });
+
+}
 
 // ----------
 // フリテン表示枠の位置更新関数
@@ -191,7 +261,8 @@ function updateActionButtonsPosition(player0Pos){
     const el = document.getElementById("action-buttons");
     if(!el || !player0Pos) return;
 
-    const halfHandWidth = (40 * 14) / 2;   // 手牌全体の半分の幅
+    // const halfHandWidth = (40 * 14) / 2;   // 手牌全体の半分の幅
+    const halfHandWidth = handWrapper.offsetWidth / 2;
     const tileHeight = 60;                 // 牌のheight
     const tileWidth = 40;
     const actionWidth = el.offsetWidth;    // ボタン表示領域のwidth 
@@ -239,11 +310,15 @@ export function updateGameLayout(players){
     // CSSにセット
     gameScreen.style.setProperty("--game-scale", scale);
 
+    // 全員に共通の描画処理
     const player0Pos = updateHandPosition(players);
     updateDiscardPosition(players);
+    updateMeldPosition(players);
 
+    // 自分の画面のみに描画する処理
     if(player0Pos){
         updateFuritenPosition(player0Pos);
         updateActionButtonsPosition(player0Pos);
     }
+
 }
