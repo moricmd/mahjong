@@ -10,6 +10,7 @@ import {
   updateNorthTiles
 } from "./UI.js";
 import { renderActionButtons } from "./buttonUI.js";
+import { getSeatPosition } from "./rules.js";
 
 let currentState = null;  // サーバーのGameインスタンスのステートを保持する変数
 
@@ -60,17 +61,7 @@ export function initPvPClient(socket, { showScreen, getAutoSort }) {
   });
 }
 
-/**
- * 自分の風を基準に、対象プレイヤーの画面上の座席位置を返す
- */
-function getSeatPosition(myWind, targetWind) {
-  const seatMap = {
-    1: { 1: "bottom", 2: "right", 3: "top" },
-    2: { 2: "bottom", 3: "right", 1: "left" },
-    3: { 3: "bottom", 1: "top", 2: "left" }
-  };
-  return seatMap[myWind]?.[targetWind] ?? "bottom";
-}
+
 
 /**
  * サーバーの絶対インデックス（0, 1, 2）の情報を、

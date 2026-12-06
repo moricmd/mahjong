@@ -1,7 +1,7 @@
 // ui.js
 
 import { tileToImage } from "./tiles.js";
-import { sameTile } from "./rules.js";
+import { sameTile, getSeatPosition } from "./rules.js";
 
 
 // -------------------------
@@ -266,10 +266,13 @@ export function updateMelds(viewPlayers){
                 p => p.serverIndex === meld.fromIndex
             );
 
-            const renderTiles = getMeldTilesForRender(
-                { ...meld, 
-                  from: discarderView.position
-                });
+            const fromPos = getSeatPosition(p.wind, discarderView.wind);
+            console.log("副露者: ", p.wind, "鳴かれたプレイヤー: ", discarderView.wind, "from: ", fromPos);
+
+            const renderTiles = getMeldTilesForRender({
+                ...meld,
+                from: fromPos
+            });
             renderTiles.forEach(obj => {
                 // back: trueの牌（暗槓の両端の牌）はback.pngで描画、それ以外はそのまま
                 const img = obj.back ? createBackImg() : createTileElement(obj.tile);

@@ -190,6 +190,17 @@ export function sameTile(t1, t2, matchRed = false){
   return isSameKind;
 }
 
+/**
+ * 自分の風を基準に、対象プレイヤーの画面上の座席位置を返す
+ */
+export function getSeatPosition(myWind, targetWind) {
+  const seatMap = {
+    1: { 1: "bottom", 2: "right", 3: "top" },
+    2: { 2: "bottom", 3: "right", 1: "left" },
+    3: { 3: "bottom", 1: "top", 2: "left" }
+  };
+  return seatMap[myWind]?.[targetWind] ?? "bottom";
+}
 
 // ----------
 // ノーテン罰符計算
