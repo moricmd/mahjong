@@ -57,7 +57,7 @@ export function sortTiles(tiles) {
  * @param {Array} tiles - 副露した面子以外の手牌
  * @param {Array} declaredMelds - 既に副露しているリスト
  */
-export function decomposeHand(tiles, declardMelds){
+export function decomposeHand(tiles, declaredMelds = []){
   const openCount = declaredMelds.length;
   const requiredHandMelds = 4 - openCount;
 
