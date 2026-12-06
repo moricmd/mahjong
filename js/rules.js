@@ -6,7 +6,7 @@ import { decomposeHand } from "./melds.js";
  // ------------------------------
  // 聴牌判定
  // ------------------------------
-export function checkTenpai(hand) {
+export function checkTenpai(hand, melds = []) {
   // テンパイ判定：手牌（13枚）に任意の1枚を足して、和了形になる組み合わせがあるかチェック
   const allTileTypes = [];
 
@@ -40,7 +40,7 @@ export function checkTenpai(hand) {
   // 各牌を1枚ずつ足してみて、decomposeHandが成功するか試す
   for (const target of allTileTypes) {
     const tempHand = [...hand, target];
-    const result = decomposeHand(tempHand);
+    const result = decomposeHand(tempHand, melds);
     if (result !== null) {
     if(!waitingTiles.some(t => t.suit === target.suit && t.value === target.value)){
         waitingTiles.push(target);
@@ -64,7 +64,7 @@ export function isTenpaiNow(game, playerIndex) {
   const p = game.players[playerIndex];
   if(!p) return false;
 
-  const res = checkTenpai(p.hand);
+  const res = checkTenpai(p.hand, p.melds);
   
   p.isTenpai = res.isTenpai;  // watingTilesがあるなら聴牌している
   p.waitingTiles = res.waitingTiles;
@@ -87,7 +87,7 @@ export function getRiichiCandidates(game, playerIndex = 0){
 
   for(let i = 0; i < p.hand.length; i++){
     const tempHand = p.hand.filter((_, idx) => idx !== i);
-    const res = checkTenpai(tempHand);
+    const res = checkTenpai(tempHand, p.melds);
 
     if(res.isTenpai){
       candidates.push(p.hand[i]);

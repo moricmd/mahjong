@@ -58,7 +58,8 @@ export function sortTiles(tiles) {
  * @param {Array} declaredMelds - 既に副露しているリスト
  */
 export function decomposeHand(tiles, declaredMelds = []){
-  const openCount = declaredMelds.length;
+  const normMelds = normalizeDeclaredMelds(declaredMelds);
+  const openCount = normMelds.length;
   const requiredHandMelds = 4 - openCount;
 
   if (requiredHandMelds < 0) return null;
@@ -75,13 +76,49 @@ export function decomposeHand(tiles, declaredMelds = []){
         jantou: pair,
         melds: [
           ...handMelds.map((m) => ({ ...m, isOpen: false })),
-          ...declaredMelds
+          ...normMelds
         ]
       };
     }
   }
 
   return null;
+}
+
+
+function normalizeDeclaredMelds(declaredMelds = []){
+
+  return declaredMelds.map(m => {
+
+    if(m.suit && m.value){
+      return { ...m, isOpen: m.isOpen};
+    }
+
+    const base = m.tiles[0];
+    if(m.type === "pon" || m.type === "daiminkan" || m.type === "shominkan"){
+
+      return {
+        type: m.type === "pon" ? "koutsu" : "kan",
+        suit: base.suit,
+        value: base.value,
+        isOpen: true,
+        tiles: m.tiles
+      };
+
+    }
+
+    if(m.type === "ankan"){
+
+      return {
+        type: "kan",
+        suit: base.suit,
+        value: base.value,
+        isOpen: false,
+        tiles: m.tiles
+      };
+    }
+    return { ...m, isOpen: m.isOpen };
+  });
 }
 
 function dfsDecompose(tiles) {
