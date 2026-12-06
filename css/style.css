@@ -21,6 +21,30 @@ body {
   display: flex; /* 最初に表示する画面 */
 }
 
+button .start-btn {
+  width: 100px;
+  height: 60px;
+  font-size: 40px;
+
+  background-color: #4b88c2;
+}
+
+button .pvp-mode {
+  width: 90px;
+  height: 50px;
+  font-size: 30px;
+
+  background-color: #cc4848;  
+}
+
+button .cpu-mode {
+  width: 90px;
+  height: 50px;
+  font-size: 30px;
+
+  background-color: #29a71d;  
+}
+
 
 /* ゲーム画面 */
 #game-screen {
