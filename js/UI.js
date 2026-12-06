@@ -273,7 +273,11 @@ export function updateMelds(viewPlayers){
                 ...meld,
                 from: fromPos
             });
+
+            const meldGroup = document.createElement("div");
+            meldGroup.className = "meld-group";
             renderTiles.forEach(obj => {
+
                 // back: trueの牌（暗槓の両端の牌）はback.pngで描画、それ以外はそのまま
                 const img = obj.back ? createBackImg() : createTileElement(obj.tile);
 
@@ -282,7 +286,7 @@ export function updateMelds(viewPlayers){
                     img.style.transform = "rotate(-90deg)";
                 }
 
-                area.appendChild(img);
+                meldGroup.appendChild(img);
 
                 // 小明槓では横向きの牌の上に宣言牌を横向きにして重ねる
                 if(obj.stacked){
@@ -290,10 +294,14 @@ export function updateMelds(viewPlayers){
                     const stackedImg = createTileElement(obj.stacked.tile);
                     stackedImg.style.transform = "rotate(-90deg)";
                     stackedImg.classList.add("shominkan-stacked");
-                    area.appendChild(stackedImg);
+                    meldGroup.appendChild(stackedImg);
                 }
+
+                meldGroup.appendChild(tileWrapper);
             });
         });
+
+        area.appendChild(meldGroup);
     });
 }
 
