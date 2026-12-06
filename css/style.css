@@ -22,25 +22,33 @@ body {
 }
 
 #start-btn {
-  width: 100px;
+  width: 250px;
   height: 60px;
   font-size: 40px;
+
+  border-radius: 6px;
 
   background-color: #4b88c2;
 }
 
 #pvp-mode {
-  width: 90px;
-  height: 50px;
+  width: 150px;
+  height: 60px;
   font-size: 30px;
 
-  background-color: #cc4848;  
+  border-radius: 4px;
+  background-color: #cc4848; 
+
+  margin-bottom: 30px;
+
 }
 
 #cpu-mode {
-  width: 90px;
-  height: 50px;
+  width: 150px;
+  height: 60px;
   font-size: 30px;
+
+  border-radius: 4px;
 
   background-color: #29a71d;  
 }
