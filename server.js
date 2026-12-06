@@ -6,7 +6,7 @@ import { Server } from "socket.io";
 import path from "path";
 import { fileURLToPath } from "url";
 import { Game } from "./js/game.js";
-import { handleRiichi, handleCancelRiichi, handleTsumo, handleRon, handleNorth, handleSkip } from "./js/handler.js";
+import { handleRiichi, handleCancelRiichi, handleTsumo, handleRon, handlePon, handleNorth, handleSkip } from "./js/handler.js";
 import { SocketAddress } from "net";
 
 const __filename = fileURLToPath(import.meta.url);
