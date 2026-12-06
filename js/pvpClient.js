@@ -98,9 +98,17 @@ export function initPvPClient(socket, { showScreen, getAutoSort }) {
  * サーバーの絶対インデックス（0, 1, 2）の情報を、
  * 自分（bottom）を先頭にしたクライアント表示用配列に変換する
  */
+let fixedSeatPositions = null;  // 東1局での座り順を保持するマップ
 function buildViewPlayers(state) {
   const myIndex = state.myIndex;
   const myWind = state.playersInfo[myIndex].wind;
+
+  if(!fixedSeatPositions){
+    fixedSeatPositions = {};
+    for(let i = 0; i < 3; i++){
+      fixedSeatPositions[i] = getSeatPosition(myWind, state.playersInfo[i].wind);
+    }
+  }
   const viewPlayers = [];
 
   for (let offset = 0; offset < 3; offset++) {
