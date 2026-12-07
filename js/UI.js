@@ -258,8 +258,10 @@ const COUNTER_CLOCKWISE = ["bottom", "right", "top", "left"];  // 反時計回�
 function findExistingPosition(preferredPos, occupiedPositions, directionOrder){
 
   // 指定positionが集合に含まれていればそのまま返す
-  if(occupiedPositions.has(preferredPos)) return preferredPos;
-
+  if(occupiedPositions.has(preferredPos)){
+    console.log(`%c[findExistingPosition] 指定positionが含まれている\n指定position: ${preferredPos}`, "color: #4b88c2;");
+    return preferredPos;
+  }
   // 指定positionから始めて探索し、最初に見つかったプレイヤーのpositionを返す
   const startIndex = directionOrder.indexOf(preferredPos);
   if(startIndex === -1) return preferredPos;
@@ -269,13 +271,14 @@ function findExistingPosition(preferredPos, occupiedPositions, directionOrder){
     const candidate = directionOrder[(startIndex + i) % directionOrder.length];
 
     if(occupiedPositions.has(candidate)){
+      console.log(`%c[findExistingPosition]探索結果\n指定position: ${preferredPos}, position一覧: ${occupiedPositions}, 結果: ${candidate}`, "color: #4b88c2;");
       return candidate;
     }
   }
 
   // 見つからなければそのまま返す
-  console.log("%c[Reject: findExistingPosition] 指定positionが見つからなかった", "color: #e44848;");
-  return prefferedPos;
+  console.log(`%c[Reject: findExistingPosition] 指定positionが見つからなかった\n指定position: ${preferredPos}, position一覧: ${occupiedPositions}`, "color: #e44848;");
+  return preferredPos;
 
 }
 
