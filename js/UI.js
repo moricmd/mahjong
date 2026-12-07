@@ -271,13 +271,13 @@ function findExistingPosition(preferredPos, occupiedPositions, directionOrder){
     const candidate = directionOrder[(startIndex + i) % directionOrder.length];
 
     if(occupiedPositions.has(candidate)){
-      console.log(`%c[findExistingPosition]探索結果\n指定position: ${preferredPos}, position一覧: ${occupiedPositions}, 結果: ${candidate}`, "color: #4b88c2;");
+      console.log(`%c[findExistingPosition]探索結果\n指定position: ${preferredPos}, position一覧: ${[occupiedPositions]}, 結果: ${candidate}`, "color: #4b88c2;");
       return candidate;
     }
   }
 
   // 見つからなければそのまま返す
-  console.log(`%c[Reject: findExistingPosition] 指定positionが見つからなかった\n指定position: ${preferredPos}, position一覧: ${occupiedPositions}`, "color: #e44848;");
+  console.log(`%c[Reject: findExistingPosition] 指定positionが見つからなかった\n指定position: ${preferredPos}, position一覧: ${[occupiedPositions]}`, "color: #e44848;");
   return preferredPos;
 
 }
