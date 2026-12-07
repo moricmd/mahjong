@@ -173,41 +173,51 @@ function getAvailableActions(availableActions){
 // ----------
 function sendClickedButtonInfo(socket, state, type){
 
+  const playerIndex = state.myIndex;
+
   if(!state) return;
 
   switch(type){
 
     case "riichi":
+      console.log(`[ClickedActionButton] プレイヤー${playerIndex}: 立直ボタンが押された`, "color: #7a0808;");
       socket.emit("playerRiichi");
       break;
 
     case "cancel":
+      console.log(`[ClickedActionButton] プレイヤー${playerIndex}: キャンセルボタンが押された`, "color: #7a0808;");
       socket.emit("playerCancelRiichi");
       break;
 
     case "tsumo":
+      console.log(`[ClickedActionButton] プレイヤー${playerIndex}: ツモボタンが押された`, "color: #7a0808;");
       socket.emit("playerTsumo");
       break;
 
     case "ron":
+      console.log(`[ClickedActionButton] プレイヤー${playerIndex}: ロンボタンが押された`, "color: #7a0808;");
       socket.emit("playerRon");
       break;
 
     case "pon":
+      console.log(`[ClickedActionButton] プレイヤー${playerIndex}: ポンボタンが押された`, "color: #7a0808;");
       socket.emit("playerPon");
       break;
 
     case "kan":
+      console.log(`[ClickedActionButton] プレイヤー${playerIndex}: カンボタンが押された`, "color: #7a0808;");
       socket.emit("playerKan",{
         candidates: state.availableActions?.kanCandidates ?? []
       });
       break;
 
     case "north":
+      console.log(`[ClickedActionButton] プレイヤー${playerIndex}: 北抜きボタンが押された`, "color: #7a0808;");
       socket.emit("playerNorth");
       break;
 
     case "skip":
+      console.log(`[ClickedActionButton] プレイヤー${playerIndex}: スキップボタンが押された`, "color: #7a0808;");
       socket.emit("playerSkip");
       break;
 
