@@ -351,7 +351,7 @@ export function updateMelds(viewPlayers, myIndex){
                 p => p.serverIndex === meld.fromIndex
             );
 
-            const fromPos = getRelativeFrom(p.wind, discarder.wind);
+            const fromPos = getRelativeFrom(p.wind, discarder.wind, viewPlayers);
             console.log("副露者: ", p.wind, "鳴かれたプレイヤー: ", discarder.wind, "from: ", fromPos);
 
             const renderTiles = getMeldTilesForRender({
