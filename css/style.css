@@ -74,6 +74,8 @@ body {
   transform: translate(-50%, -50%) scale(var(--game-scale, 1));
   transform-origin: center center;
   overflow: hidden;
+
+  background-color: #68e77d;
 }
  
 
