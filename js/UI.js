@@ -243,14 +243,84 @@ export function getMeldTilesForRender(meld) {
 
 }
 
+const CLOCKWISE = ["bottom", "left", "top", "right"];          // 時計回りのpositionの並び順
+const COUNTER_CLOCKWISE = ["bottom", "right", "top", "left"];  // 反時計回りのpositionの並び順
 
-function getRelativeFrom(callerWind, targetWind){
-    const nextWind = (callerWind % 3) + 1;
-    const prevWind = ((callerWind + 1) % 3) + 1;
+// ----------
+// 指定positionにプレイヤーがいない場合次のプレイヤーを探す
+// ----------
+/** 
+ * @param { string } preferredPos - 取得したいposition
+ * @param { Set<string> } occupiedPositions - プレイヤーのpositionの集合
+ * @param { string[] } directionOrder - 探索する向きを表す配列（CLOCLWISE / COUNTER__CLOCKWISE） 
+ * @returns 
+ */
+function findExistingPosition(preferredPos, occupiedPositions, directionOrder){
 
-    if(targetWind === prevWind) return "left";
-    if(targetWind === nextWind) return "right";
-    return "top";
+  // 指定positionが集合に含まれていればそのまま返す
+  if(occupiedPositions.has(preferredPos)) return preferredPos;
+
+  // 指定positionから始めて探索し、最初に見つかったプレイヤーのpositionを返す
+  const startIndex = directionOrder.indexOf(preferredPos);
+  if(startIndex === -1) return preferredPos;
+
+  for(let i = 1; i < directionOrder.length; i++){
+
+    const candidate = directionOrder[(startIndex + i) % directionOrder.length];
+
+    if(occupiedPositions.has(candidate)){
+      return candidate;
+    }
+  }
+
+  // 見つからなければそのまま返す
+  console.log("%c[Reject: findExistingPosition] 指定positionが見つからなかった", "color: #e44848;");
+  return prefferedPos;
+
+}
+
+// ----------
+// 副露者からみた打牌者のpositionを取得する
+// ----------
+function getRelativeFrom(callerWind, targetWind, players = []){
+
+    //
+    //  bottom, right, topの場合はleft, bottom, left, topの場合はrightを参照しないように
+    //  する必要がある
+    //
+    //  ・rightが存在しない場合に備えて、rightから反時計回りに次のプレイヤー（top）を探す
+    //  ・leftは時計回りに次のプレイヤー（top）を探す
+    //
+
+    const nextWind = (callerWind % 3) + 1;        // 下家
+    const prevWind = ((callerWind + 1) % 3) + 1;  // 上家
+
+    let rawFrom = "top";
+    if(targetWind === prevWind){
+      rawFrom = "left";
+    } else if(targetWind === nextWind){
+      rawFrom = "right";
+    }
+
+    // 実際にプレイヤーがいるpositionを集合にする
+    const occupiedPositions = new Set(
+      players.map(p => p.position).filter(Boolean)
+    );
+
+    if(occupiedPositions.size === 0){
+      return rawFrom;
+    }
+
+    // rightがあるか存在確認してから返す
+    if(rawFrom === "right"){
+      return findExistingPosition("right", occupiedPositions, COUNTER_CLOCKWISE);
+    }
+    // leftがあるか存在確認して返す
+    if(rawFrom === "left"){
+      return findExistingPosition("left", occupiedPositions, CLOCKWISE);
+    }
+
+    return rawFrom;
 }
 
 export function updateMelds(viewPlayers, myIndex){
