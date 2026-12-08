@@ -4,6 +4,15 @@ import { tileToImage } from "./tiles.js";
 import { sameTile, getSeatPosition } from "./rules.js";
 
 
+// ----------
+// 画面切り替え
+// ----------
+export function showScreen(id) {
+  document.querySelectorAll(".screen").forEach((s) => (s.style.display = "none"));
+  document.getElementById(id).style.display = "flex";
+}
+
+
 // -------------------------
 // 牌画像を作る
 // -------------------------

@@ -1,6 +1,7 @@
 // js/pvpClient.js
 import { updateGameLayout } from "./gameUI.js";
 import {
+  showScreen,
   renderPlayerHand,
   renderOpponentHand,
   renderDiscards,
@@ -13,9 +14,63 @@ import {
 import { renderActionButtons } from "./buttonUI.js";
 import { getSeatPosition } from "./rules.js";
 
+let currentSocket = null;
+
 let currentState = null;  // サーバーのGameインスタンスのステートを保持する変数
 let shownEndRoundKey = null;
 let fixedSeatPositions = null;  // 東1局での座り順を保持するマップ
+
+
+// ----------
+// マッチング時の待機UIを表示する
+// ----------
+let startGameTimer = null;  // ゲーム画面への切り替えオブジェクト
+function updateMatchingUI(currentCount){
+
+    const requireCount = 3;  // マッチングの必要人数
+
+    const statusEl = document.getElementById("matching-status");
+
+    // 3人集まったら3秒後にgame-scrrenに切り替える
+    if(currentCount >= requireCount){
+        statusEl.textContent = "開始します";
+
+        // 一度初期化する
+        if(startGameTimer){
+            clearTimeout(startGameTimer);
+        }
+
+        startGameTimer = setTimeout(() => {
+            showGameScreen();
+        }, 3000);
+
+    // 待機中は待機用メッセージを表示
+    } else {
+        statusEl.textContent = `マッチング中... (${currentCount}/${requireCount})`;
+    }
+
+}
+
+// ------------------------------
+// 自動理牌
+// ------------------------------
+const autoSortBtn = document.getElementById("auto-sort-btn");
+let autoSort = true;
+autoSortBtn.textContent = "自動整理：ON";
+
+if (autoSortBtn) {
+  autoSortBtn.textContent = "自動整理：ON";
+  autoSortBtn.addEventListener("click", () => {
+    autoSort = !autoSort;
+    autoSortBtn.textContent = `自動整理：${autoSort ? "ON" : "OFF"}`;
+
+    if (currentState) {
+      const viewPlayers = buildViewPlayers(currentState);
+      renderGameState(currentSocket, currentState, viewPlayers, autoSort);
+    }
+  });
+}
+
 /**
  * 対人戦クライアント側のSocketイベントと画面描画を初期化する
  * @param { Socket } socket - Socket.io クライアントインスタンス
@@ -91,10 +146,6 @@ export function initPvPClient(socket, { showScreen, getAutoSort }) {
     shownEndRoundKey = null;
   }
   });
-
-
-
-
 }
 
 

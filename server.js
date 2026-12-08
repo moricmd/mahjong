@@ -53,6 +53,11 @@ io.on("connection", (socket) => {
         waitingPlayers.push(socket);
         console.log(`プレイヤーを待機中: ${socket.id} （${waitingPlayers.length}/3）`);
 
+        // 待機用メッセージの表示更新
+        waitingPlayers.forEach(p => {
+            socket.emit("playerJoined");
+        });
+
         // 3人集まったらマッチング成功
         if(waitingPlayers.length === 3){
             console.log("ゲーム開始");
@@ -67,8 +72,7 @@ io.on("connection", (socket) => {
 
             roomSockets.forEach((socket, index) => {
                 socketSessionMap.set(socket.id, { game, playerIndex: index });
-                socket.emit("assignIndex", index);
-                socket.emit("gameStart");
+                socket.emit("succeededMatching");  // 待機用UIの切り替え
                 console.log(`Socket ID: ${socket.id} -> 割り当てインデックス: ${index}`);  
             });
         }

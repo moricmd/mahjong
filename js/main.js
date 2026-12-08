@@ -2,21 +2,14 @@
 import { CPUGame } from "./CPUGame.js";
 import { updateGameLayout } from "./gameUI.js";
 import { initPvPClient } from "./pvpClient.js";
+import { showScreen } from "./UI.js";
 
 let game = null;
 let socket = null;
 
-// ------------------------------
-// 自動理牌
-// ------------------------------
-const autoSortBtn = document.getElementById("auto-sort-btn");
-let autoSort = true;
-autoSortBtn.textContent = "自動整理：ON";
 
-function showScreen(id) {
-  document.querySelectorAll(".screen").forEach((s) => (s.style.display = "none"));
-  document.getElementById(id).style.display = "flex";
-}
+
+
 
 
 window.addEventListener("load", () => {
