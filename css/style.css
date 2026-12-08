@@ -93,7 +93,7 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  background: white;
+  background: transparent;
   cursor: pointer;
   font-size: 20px;
 
