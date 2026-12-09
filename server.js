@@ -49,13 +49,13 @@ io.on("connection", (socket) => {
         if(waitingPlayers.includes(socket) || socketSessionMap.has(socket.id)){
             return;
         }
-        
+
         waitingPlayers.push(socket);
         console.log(`プレイヤーを待機中: ${socket.id} （${waitingPlayers.length}/3）`);
 
         // 待機用メッセージの表示更新
         waitingPlayers.forEach(p => {
-            socket.emit("playerJoined");
+            p.emit("playerJoined", waitingPlayers.length);
         });
 
         // 3人集まったらマッチング成功

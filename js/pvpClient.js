@@ -35,15 +35,6 @@ function updateMatchingUI(currentCount){
     if(currentCount >= requireCount){
         statusEl.textContent = "開始します";
 
-        // 一度初期化する
-        if(startGameTimer){
-            clearTimeout(startGameTimer);
-        }
-
-        startGameTimer = setTimeout(() => {
-            showGameScreen();
-        }, 3000);
-
     // 待機中は待機用メッセージを表示
     } else {
         statusEl.textContent = `マッチング中... (${currentCount}/${requireCount})`;
@@ -78,7 +69,22 @@ if (autoSortBtn) {
  * @param { Function } deps.showScreen - 画面切り替え関数
  * @param { Function } deps.getAutoSort - 現在の自動理牌フラグを返す関数
  */
-export function initPvPClient(socket, { showScreen, getAutoSort }) {
+export function clientEvent(socket) {
+
+  // プレイヤーが参加したとき
+  socket.on("playerJoined", count => {
+    updateMatchingUI(count);
+  });
+
+  // プレイヤーが3人揃ったらゲームを開始
+  socket.on("succeededMatching", () => {
+
+    setTimeout(() => {
+      showScreen("game-screen");
+    }, 3000);
+  });
+
+
   // ゲーム開始通知（3人揃って画面切り替え）
   socket.on("gameStart", (data) => {
     console.log("ゲーム開始", data);

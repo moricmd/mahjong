@@ -1,7 +1,7 @@
 // js/main.js
 import { CPUGame } from "./CPUGame.js";
 import { updateGameLayout } from "./gameUI.js";
-import { initPvPClient } from "./pvpClient.js";
+import { clientEvent } from "./pvpClient.js";
 import { showScreen } from "./UI.js";
 
 let game = null;
@@ -38,7 +38,7 @@ window.addEventListener("load", () => {
     if(!socket){
       socket = io();
       window.socket = socket;
-      initPvPClient(socket, {
+      clientEvent(socket, {
         showScreen,
         getAutoSort: () => autoSort
       });
