@@ -66,9 +66,6 @@ if (autoSortBtn) {
 /**
  * 対人戦クライアント側のSocketイベントと画面描画を初期化する
  * @param { Socket } socket - Socket.io クライアントインスタンス
- * @param { Object } deps - main.js から渡す依存関数・ゲッター
- * @param { Function } deps.showScreen - 画面切り替え関数
- * @param { Function } deps.getAutoSort - 現在の自動理牌フラグを返す関数
  */
 export function clientEvent(socket) {
 
@@ -92,7 +89,6 @@ export function clientEvent(socket) {
 
     fixedSeatPositions = null;
 
-
     // リサイズ時にgame-screenをタブの大きさに追従させる
     // ゲーム開始前にリサイズイベントが発生しないよう、ゲーム開始後にリスナーを登録
     window.addEventListener("resize", () => {
@@ -103,14 +99,11 @@ export function clientEvent(socket) {
       });
     });
 
-
-    showScreen("game-screen");
-
     if(currentState){
 
       requestAnimationFrame(() => {
         const viewPlayers = buildViewPlayers(currentState);
-        renderGameState(socket, currentState, viewPlayers, getAutoSort());
+        renderGameState(socket, currentState, viewPlayers, autoSort);
       })
     }
   });
@@ -123,7 +116,7 @@ export function clientEvent(socket) {
     window.myIndex = state.myIndex;
 
     const viewPlayers = buildViewPlayers(state);
-    renderGameState(socket, currentState, viewPlayers, getAutoSort());
+    renderGameState(socket, currentState, viewPlayers, autoSort);
 
     // 保留: alertを出して確認が済んだら次局へ
   if (state.state === "EndRound" && state.nextRoundArgs) {
