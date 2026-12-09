@@ -72,8 +72,12 @@ io.on("connection", (socket) => {
 
             roomSockets.forEach((socket, index) => {
                 socketSessionMap.set(socket.id, { game, playerIndex: index });
-                socket.emit("succeededMatching");  // 待機用UIの切り替え
-                console.log(`Socket ID: ${socket.id} -> 割り当てインデックス: ${index}`);  
+
+                // 2.5秒待ってからゲームを開始
+                setTimeout(() => {
+                    socket.emit("gameStart");
+                    console.log(`Socket ID: ${socket.id} -> 割り当てインデックス: ${index}`);  
+                }, 2500);
             });
         }
     });

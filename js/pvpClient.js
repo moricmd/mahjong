@@ -94,18 +94,11 @@ export function clientEvent(socket) {
     updateMatchingUI(count);
   });
 
-  // プレイヤーが3人揃ったらゲームを開始
-  socket.on("succeededMatching", () => {
+  // 3人揃ったらゲームを開始する
+  socket.on("gameStart", () => {
+    console.log("ゲーム開始");
 
-    setTimeout(() => {
-      showScreen("game-screen");
-    }, 3000);
-  });
-
-
-  // ゲーム開始通知（3人揃って画面切り替え）
-  socket.on("gameStart", (data) => {
-    console.log("ゲーム開始", data);
+    showScreen("game-screen");
 
     fixedSeatPositions = null;
 
