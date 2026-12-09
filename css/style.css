@@ -63,6 +63,7 @@ body {
 }
 
 #matching-status {
+  display: none;
   border: none;
   background-color: rgba(63, 55, 55, 0.9);
   color: #ffffff;

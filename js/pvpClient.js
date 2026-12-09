@@ -30,6 +30,7 @@ function updateMatchingUI(currentCount){
     const requireCount = 3;  // マッチングの必要人数
 
     const statusEl = document.getElementById("matching-status");
+    statusEl.style.display = "flex";
 
     // 3人集まったら3秒後にgame-scrrenに切り替える
     if(currentCount >= requireCount){
