@@ -467,26 +467,38 @@ export function updateCounterArea(state){
 // ------------------------------ 
 // 相対点数表示
 // ------------------------------ 
-// 表示設定
-export function updateRelativeScores(players, showRelativeScores) {
-  const selfIndex = 0; // 自分がプレイヤー0
-  const selfScore = players[selfIndex].score;
+export function updateRelativeScores(viewPlayers) {
+
+  //
+  //  showRelativeScoresがtrueであるプレイヤーの山は、絶対点数ではなく相対点数で表示する
+  //
+  //  絶対点数: 自分や相手の現在の持ち点をそのまま表示する
+  //  相対点数: 自分や相手の持ち点を、自分を基準にどれだけ離れているかで表示する
+  //
+  //  ・Playerインスタンスが持つshowRelativeScoresプロパティは初期値がfalseであり、
+  //  　奇数回のクリックで相対点数表示、偶数回で絶対点数表示になる
+  //
+
+  const selfIndex = viewPlayers.findIndex(p => p.position === "bottom");
+  const selfScore = viewPlayers[selfIndex].score;
+  const showRelativeScores = viewPlayers[selfIndex].showRelativeScores;
 
 
-  for (let i = 0; i < players.length; i++) {
+  for (let i = 0; i < viewPlayers.length; i++) {
 
-    const p = players[i];
+    const p = viewPlayers[i];
     const elem = document.getElementById(`score-${p.position}`);
     if (!elem) continue;
 
+    // 絶対点数表示
     if (!showRelativeScores) {
-      // 通常表示
       elem.textContent = p.score;
       elem.style.color = "black";
       continue;
     }
 
     // 相対点数表示
+    // ----------
     if (i === selfIndex) {
       // 自分は常に +0（グレー）
       elem.textContent = "+0";

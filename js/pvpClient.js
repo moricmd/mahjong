@@ -9,7 +9,8 @@ import {
   updateTurnIndicator,
   updateMelds,
   updateNorthTiles,
-  updateCounterArea
+  updateCounterArea,
+  updateRelativeScores
 } from "./UI.js";
 import { renderActionButtons } from "./buttonUI.js";
 import { getSeatPosition } from "./rules.js";
@@ -62,6 +63,25 @@ if (autoSortBtn) {
     }
   });
 }
+
+// ----------
+// 相対点数表示
+// ----------
+const tableInfoEl = document.getElementById("table-info");
+tableInfoEl.addEventListener("click", onWallClick);
+
+function onWallClick(){
+
+  const myIndex = currentState.myIndex;
+  const myInfo = currentState.playersInfo[myIndex];
+
+  myInfo.showRelativeScores = !myInfo.showRelativeScores;
+
+  const viewPlayers = buildViewPlayers(currentState);
+  renderGameState(currentSocket, currentState, viewPlayers, autoSort);
+
+}
+
 
 /**
  * 対人戦クライアント側のSocketイベントと画面描画を初期化する
@@ -288,6 +308,9 @@ function renderGameState(socket, state, viewPlayers, autoSort) {
     state.wallIndex,
     viewPlayers
   );
+
+  // 山の表示を切り替え
+  updateRelativeScores(viewPlayers);
 
   // 立直候補牌を取得
   const candidates = viewPlayers[0].isWaitingRiichi

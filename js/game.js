@@ -241,7 +241,8 @@ export class Game {
                     discards: p.discards,
                     melds: p.melds,
                     northCount: p.northCount,
-                    handCount: p.hand.length
+                    handCount: p.hand.length,
+                    showRelativeScores: p.showRelativeScores
                 })),
 
                 wallLength: this.wall.length,

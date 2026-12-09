@@ -82,6 +82,11 @@ export class Player {
     this.tsumoResult = null;
     this.ronResult = null;
 
+    // ----------
+    // 相対点数表示
+    // ----------
+    this.showRelativeScores = false;
+
   }
 
   // -------------------------
