@@ -100,7 +100,7 @@ export function renderPlayerHand(player, onClick, autoSort, candidates = null) {
         document.querySelectorAll(".drawn-tile").forEach(e => {
           e.classList.remove("drawn-tile");
         });
-        
+
         onClick(index);
       };
     }
@@ -140,14 +140,14 @@ export function renderOpponentHand(player) {
     img.src = "img/back.png";
     img.className = "tile";
     area.appendChild(img);
-
+  }
+  
   // 手牌の末尾（ツモ牌）を手牌から少し離す
   if (player.hasDrawnTile) {
     const lastTileEl = area.querySelectorAll(".tile").at(-1);
     if (lastTileEl) {
       lastTileEl.classList.add("drawn-tile");
     }
-  }
   }
 }
 

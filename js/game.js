@@ -252,7 +252,7 @@ export class Game {
                     melds: p.melds,
                     northCount: p.northCount,
                     handCount: p.hand.length,
-                    hasDrawnTile: Boolean(p.hasDrawmTile),
+                    hasDrawnTile: Boolean(p.pendingDraw),
                     showRelativeScores: p.showRelativeScores
                 })),
 
