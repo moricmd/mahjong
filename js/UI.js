@@ -96,10 +96,7 @@ export function renderPlayerHand(player, onClick, autoSort, candidates = null) {
         // 立直時、宣言牌候補以外は打牌できない
         if(isInvalid) return;
 
-        // 打牌時にツモ牌のCSSを消去
-        document.querySelectorAll(".drawn-tile").forEach(e => {
-          e.classList.remove("drawn-tile");
-        });
+        // 牌要素は毎回作り直すため、drawn-tileのremoveはしない
 
         onClick(index);
       };
