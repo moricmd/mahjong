@@ -109,7 +109,8 @@ export function renderPlayerHand(player, onClick, autoSort, candidates = null) {
 
     // 手牌の末尾（ツモ牌）と手牌の間隔をあける
     if(player.hasDrawnTile){
-      const lastTile = area.querySelectorAll(".tile").at(-1);
+      const tiles = [...area.querySelectorAll(".tile")];  // エラー対策で、一度配列に変換する
+      const lastTile = tiles.at(-1);
       lastTile.classList.add("drawn-tile");
     }
   });
@@ -141,10 +142,11 @@ export function renderOpponentHand(player) {
     img.className = "tile";
     area.appendChild(img);
   }
-  
+
   // 手牌の末尾（ツモ牌）を手牌から少し離す
   if (player.hasDrawnTile) {
-    const lastTileEl = area.querySelectorAll(".tile").at(-1);
+    const tiles = [...area.querySelectorAll(".tile")];
+    const lastTile = tiles.at(-1);
     if (lastTileEl) {
       lastTileEl.classList.add("drawn-tile");
     }
