@@ -128,6 +128,11 @@ body {
   filter: grayscale(80%);
 }
 
+/* ツモ牌 */
+.tile.drawn-tile {
+  transform: translate(10px, 0);
+}
+
 
 #left-info {
   width: 220px;

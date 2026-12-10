@@ -177,7 +177,17 @@ export class Game {
         const dragonOrder = { 1: 0, 2: 1, 3: 2 };      // 白（value = 1） → 發 → 中
         const suitOrder = { man: 0, pin: 1, sou: 2, wind: 3, dragon: 4 };
 
+
+        // idでツモ牌かを厳密に判定
+        const drawnId = p.pendingDraw?.id ?? null;       
+
         p.hand.sort((a, b) => {
+
+            // ツモ牌は入れ替えない（末尾に固定する）
+            if(drawnId != null){
+                if(a.id === drawnId) return 1;
+                if(b.id === drawnId) return -1;
+            }
 
             // 異なる種類の牌は 萬子 → 筒子 → 索子 → 風牌 → 三元牌 の順に並べる
             // まず種類ごとに順に並べる
@@ -242,6 +252,7 @@ export class Game {
                     melds: p.melds,
                     northCount: p.northCount,
                     handCount: p.hand.length,
+                    hasDrawnTile: Boolean(p.hasDrawmTile),
                     showRelativeScores: p.showRelativeScores
                 })),
 
@@ -333,6 +344,7 @@ export class Game {
         const tile = this.wall[this.wallIndex++];
 
         p.draw(tile);
+        p.pendingDraw = tile;
 
         this.turnCount++;
 
@@ -351,7 +363,7 @@ export class Game {
     onCheckDrawTile(){
 
         const p = this.players[this.turn];
-        const lastTile = p.hand[p.hand.length - 1];
+        const lastTile = p.pendingDraw;
 
         const resultList = {
             isTsumoWin: false,
@@ -488,6 +500,9 @@ export class Game {
         }
 
         this.availableActionsByPlayer = {};
+
+        // ツモ牌情報を消去
+        p.pendingDraw = null;
 
         // 打牌後の手牌で並び替える
         this.sortHand(this.turn);

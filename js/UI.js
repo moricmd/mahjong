@@ -93,12 +93,25 @@ export function renderPlayerHand(player, onClick, autoSort, candidates = null) {
 
     if (!player.isCPU) {
       img.onclick = () => {
+        // 立直時、宣言牌候補以外は打牌できない
         if(isInvalid) return;
+
+        // 打牌時にツモ牌のCSSを消去
+        document.querySelectorAll(".drawn-tile").forEach(e => {
+          e.classList.remove("drawn-tile");
+        });
+        
         onClick(index);
       };
     }
 
     area.appendChild(img);
+
+    // 手牌の末尾（ツモ牌）と手牌の間隔をあける
+    if(player.hasDrawnTile){
+      const lastTile = area.querySelectorAll(".tile").at(-1);
+      lastTile.classList.add("drawn-tile");
+    }
   });
 }
 
@@ -127,6 +140,14 @@ export function renderOpponentHand(player) {
     img.src = "img/back.png";
     img.className = "tile";
     area.appendChild(img);
+
+  // 手牌の末尾（ツモ牌）を手牌から少し離す
+  if (player.hasDrawnTile) {
+    const lastTileEl = area.querySelectorAll(".tile").at(-1);
+    if (lastTileEl) {
+      lastTileEl.classList.add("drawn-tile");
+    }
+  }
   }
 }
 
