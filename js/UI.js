@@ -98,6 +98,7 @@ export function renderPlayerHand(player, onClick, autoSort, candidates = null) {
 
         // 牌要素は毎回作り直すため、drawn-tileのremoveはしない
 
+        // 保留: 自動整理をOFFにして打牌すると打牌できない
         onClick(index);
       };
     }

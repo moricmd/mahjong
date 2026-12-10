@@ -319,6 +319,7 @@ function renderGameState(socket, state, viewPlayers, autoSort) {
         state.turn === state.myIndex &&
         state.state === "Discard"
       ) {
+        // 保留: 自動整理をOFFにして打牌すると打牌できない
         socket.emit("playerDiscard", { tileIndex });
       }
     },
