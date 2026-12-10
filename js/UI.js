@@ -107,13 +107,14 @@ export function renderPlayerHand(player, onClick, autoSort, candidates = null) {
 
     area.appendChild(img);
 
-    // 手牌の末尾（ツモ牌）と手牌の間隔をあける
-    if(player.hasDrawnTile){
-      const tiles = [...area.querySelectorAll(".tile")];  // エラー対策で、一度配列に変換する
-      const lastTile = tiles.at(-1);
-      lastTile.classList.add("drawn-tile");
-    }
   });
+
+  // 手牌の末尾（ツモ牌）と手牌の間隔をあける
+  if(player.hasDrawnTile){
+    const tiles = [...area.querySelectorAll(".tile")];  // エラー対策で、一度配列に変換する
+    const lastTile = tiles.at(-1);
+    lastTile.classList.add("drawn-tile");
+  }
 }
 
 
