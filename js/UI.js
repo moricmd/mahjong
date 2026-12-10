@@ -147,10 +147,8 @@ export function renderOpponentHand(player) {
   if (player.hasDrawnTile) {
     const tiles = [...area.querySelectorAll(".tile")];
     const lastTile = tiles.at(-1);
-    if (lastTileEl) {
-      lastTileEl.classList.add("drawn-tile");
+      lastTile.classList.add("drawn-tile");
     }
-  }
 }
 
 
