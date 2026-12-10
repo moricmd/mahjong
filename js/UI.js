@@ -286,34 +286,31 @@ const COUNTER_CLOCKWISE = ["bottom", "right", "top", "left"];  // 反時計回�
  */
 function findExistingPosition(preferredPos, occupiedPositions, directionOrder){
 
-  // 指定positionが集合に含まれていればそのまま返す
-  if(occupiedPositions.has(preferredPos)){
+if (occupiedPositions.has(preferredPos)) {
     console.log(`%c[findExistingPosition] 指定positionが含まれている\n指定position: ${preferredPos}`, "color: #4b88c2;");
     return preferredPos;
   }
-  // 指定positionから始めて探索し、最初に見つかったプレイヤーのpositionを返す
+
   const startIndex = directionOrder.indexOf(preferredPos);
-  if(startIndex === -1) return preferredPos;
+  if (startIndex === -1) return preferredPos;
 
-  for(let i = 1; i < directionOrder.length; i++){
-
+  for (let i = 1; i < directionOrder.length; i++) {
     const candidate = directionOrder[(startIndex + i) % directionOrder.length];
 
-    if(occupiedPositions.has(candidate)){
-      console.log(`%c[findExistingPosition]探索結果\n指定position: ${preferredPos}, position一覧: ${[occupiedPositions]}, 結果: ${candidate}`, "color: #4b88c2;");
+    if (occupiedPositions.has(candidate)) {
+      console.log(`%c[findExistingPosition]探索結果\n指定position: ${preferredPos}, 結果: ${candidate}`, "color: #4b88c2;");
       return candidate;
     }
   }
 
-  // 見つからなければそのまま返す
-  console.log(`%c[Reject: findExistingPosition] 指定positionが見つからなかった\n指定position: ${preferredPos}, position一覧: ${[occupiedPositions]}`, "color: #e44848;");
+  console.log(`%c[Reject: findExistingPosition] 指定positionが見つからなかった\n指定position: ${preferredPos}`, "color: #e44848;");
   return preferredPos;
-
 }
 
 // ----------
 // 副露者からみた打牌者のpositionを取得する
 // ----------
+/*
 function getRelativeFrom(callerWind, targetWind, players = []){
 
     //
@@ -354,6 +351,41 @@ function getRelativeFrom(callerWind, targetWind, players = []){
 
     return rawFrom;
 }
+    */
+function getRelativeFrom(callerWind, targetWind, players = [], discarder = null) {
+  const nextWind = (callerWind % 3) + 1;        // 下家
+  const prevWind = ((callerWind + 1) % 3) + 1;  // 上家
+
+  let rawFrom = "top";
+  let searchOrder = CLOCKWISE;
+
+  if (targetWind === prevWind) {
+    rawFrom = "left";
+    searchOrder = COUNTER_CLOCKWISE; // 上家側は反時計回りに探す
+  } else if (targetWind === nextWind) {
+    rawFrom = "right";
+    searchOrder = CLOCKWISE;         // 下家側は時計回りに探す
+  }
+
+  const occupiedPositions = new Set(
+    players.map(p => p.position).filter(Boolean)
+  );
+
+  if (occupiedPositions.size === 0) {
+    return rawFrom;
+  }
+
+  // 鳴かれた相手の実際の画面positionが分かっていて、それが存在すればそれを優先
+  if (discarder?.position && occupiedPositions.has(discarder.position)) {
+    return findExistingPosition(discarder.position, occupiedPositions, searchOrder);
+  }
+
+  if (rawFrom === "right" || rawFrom === "left") {
+    return findExistingPosition(rawFrom, occupiedPositions, searchOrder);
+  }
+
+  return rawFrom;
+}
 
 export function updateMelds(viewPlayers, myIndex){
 
@@ -380,7 +412,7 @@ export function updateMelds(viewPlayers, myIndex){
                 p => p.serverIndex === meld.fromIndex
             );
 
-            const fromPos = getRelativeFrom(p.wind, discarder.wind, viewPlayers);
+            const fromPos = getRelativeFrom(p.wind, discarder.wind, viewPlayers, discarder);
             console.log("副露者: ", p.wind, "鳴かれたプレイヤー: ", discarder.wind, "from: ", fromPos);
 
             const renderTiles = getMeldTilesForRender({
