@@ -351,7 +351,7 @@ function getRelativeFrom(callerWind, targetWind, players = []){
 
     return rawFrom;
 }
-    */
+    *//*
 function getRelativeFrom(callerWind, targetWind, players = [], discarder = null) {
   const nextWind = (callerWind % 3) + 1;        // 下家
   const prevWind = ((callerWind + 1) % 3) + 1;  // 上家
@@ -386,6 +386,46 @@ function getRelativeFrom(callerWind, targetWind, players = [], discarder = null)
 
   return rawFrom;
 }
+  */
+function getMeldFrom(callerPos, discarderPos) {
+  // 自分の捨て牌が副露された場合（鳴かれた人が bottom）
+  if (discarderPos === "bottom") {
+    switch (callerPos) {
+      case "left":  return "right";
+      case "right": return "left";
+      case "top":   return "top";
+    }
+  }
+
+  // 自分が副露した場合（鳴いた人が bottom）
+  if (callerPos === "bottom") {
+    switch (discarderPos) {
+      case "left":  return "left";
+      case "right": return "right";
+      case "top":   return "top";
+    }
+  }
+
+  // 他家同士の副露
+  switch (callerPos) {
+    case "left":
+      if (discarderPos === "top")   return "left";
+      if (discarderPos === "right") return "top";
+      break;
+
+    case "right":
+      if (discarderPos === "top")   return "right";
+      if (discarderPos === "left")  return "top";
+      break;
+
+    case "top":
+      if (discarderPos === "left")  return "right";
+      if (discarderPos === "right") return "left";
+      break;
+  }
+
+  return "top";
+}
 
 export function updateMelds(viewPlayers, myIndex){
 
@@ -412,7 +452,7 @@ export function updateMelds(viewPlayers, myIndex){
                 p => p.serverIndex === meld.fromIndex
             );
 
-            const fromPos = getRelativeFrom(p.wind, discarder.wind, viewPlayers, discarder);
+            const fromPos = getMeldFrom(p.position, discarder.position);
             console.log("副露者: ", p.wind, "鳴かれたプレイヤー: ", discarder.wind, "from: ", fromPos);
 
             const renderTiles = getMeldTilesForRender({
