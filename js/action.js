@@ -138,30 +138,30 @@ export function onAnkan(game, playerIndex, tile) {
 export function onDaiminkan(game, playerIndex, tile) {
   const p = game.players[playerIndex];
 
-  // 誰から鳴いたか
-  const fromPos = game.players[game.lastDiscarder].position;
-  let from = "top";
-  if (fromPos === "right") from = "right";
-  if (fromPos === "left")  from = "left";
-  if (fromPos === "top")  from = "top";
-
-  // 手牌から3枚抜く
-  let removed = 0;
-  for (let i = 0; i < p.hand.length && removed < 3; i++) {
-    if (sameTile(p.hand[i], tile)) {
-      p.hand.splice(i, 1);
-      i--;
-      removed++;
-    }
+  // 副露元のプレイヤーと捨て牌情報を取得
+  const resolved = resolveCallFrom(game, playerIndex);
+  if(!resolved){
+    console.log("%c[Reject: onDaiminkan] 副露対象の捨て牌が見つからない", "color: #e44848;");
+    return false;
   }
+  const { tile: calledTile, discarderIndex } = resolved;
+
+  // 手牌と相手の捨て牌エリアから該当牌を取り出す
+  const handTiles = removeTilesFromHand(p, calledTile, 3);
 
   p.melds.push({
     type: "daiminkan",
-    tiles: [tile, tile, tile, tile]
+    tiles: [...handTiles, calledTile],
+    fromIndex: discarderIndex
   });
 
+  game.sortHand(playerIndex);
+
+  // フラグを消去
   p.isMenzen = false;
-  p.kanCount++;
+  game.isFirstTurn = false;
+  game.clearIppatsu();
+
 
   addKanDora(game);
 
