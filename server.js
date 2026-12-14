@@ -209,6 +209,14 @@ io.on("connection", (socket) => {
         handlePon(session.game, session.playerIndex);
     });
 
+    // カン
+    socket.on("playerKan", (payload) => {
+        const session = socketSessionMap.get(socket.id);
+        if(!session) return;
+
+        handleKan(session.game, session.playerIndex, payload);
+    });
+
     // スキップ
     socket.on("playerSkip", () => {
         const session = socketSessionMap.get(socket.id);

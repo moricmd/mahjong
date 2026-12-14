@@ -89,6 +89,50 @@ export function handlePon(game, playerIndex){
 }
 
 // ----------
+// カン
+// ----------
+export function handleKan(game, playerIndex, payload = null){
+
+    const p = game.players[playerIndex];
+    if(!p) return;
+
+    // 大明槓
+    if(game.state === "WaitCall"){
+
+        game.availableActionsByPlayer[playerIndex] = {};
+        game.recordCallResponse(playerIndex, "kan");
+        return;
+    }
+
+
+    // 暗槓
+    if(game.state === "Discard" && game.turn === playerIndex){
+
+        const actions = game.availableActionsByPlayer?.[playerIndex];
+        const candidates = actions?.kanCandidates ?? [];
+
+        // 保留: 暗槓と小明槓が同時に可能な場合にどちらかを選択させる
+        // 現時点では片方のみとする
+        const selected = payload?.candidates ?? candidates[0];
+
+        // アクションを消去
+        game.availableActionsByPlayer[playerIndex] = {};
+
+        let executed = false;
+        if(selected.type === "ankan"){
+            executed = onAnkan(game, playerIndex, selected.tile);
+        } else if(selected.type === "shominkan"){
+            executed = onShominkan(game, playerIndex, selected.tile);
+        }
+
+        if(executed){
+            game.broadcastGameState();
+            game.step();
+        }
+    }
+}
+
+// ----------
 // 北抜き
 // ----------
 export function handleNorth(game, playerIndex){
