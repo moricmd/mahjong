@@ -1,0 +1,10 @@
+Reject -> 条件に適さずに弾くときなど、ネガティブなリターン: #e44848
+通常ログ: #4b88c2
+Step呼び出し: #4caf50
+Timer -> タイマー管理のログ: #f07b0e
+PassedTime -> プレイヤーのターン終了までにかかった時間の計測: #1bc7a2
+WaitUser -> ユーザー入力を待つときのreturn: #ff4794
+Timer -> タイマー管理のログ: #f07b0e
+Delay -> 打牌時の遅延のログ: #171f75
+nextRound -> nextRound内の処理のログ: #9453df
+ClickedButton -> action-btnが押されたときのログ: #7a0808
