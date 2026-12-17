@@ -446,7 +446,26 @@ export function updateMelds(viewPlayers, myIndex){
         area.innerHTML = "";
 
         p.melds.forEach(meld => {
+            const meldGroup = document.createElement("div");
+            meldGroup.className = "meld-group";
 
+            // ----------
+            // 暗槓
+            // ----------
+            if(meld.type === "ankan"){
+              const renderTiles = getMeldTilesForRender(meld);
+
+              // 両端をback.pngで描画する
+              renderTiles.forEach(obj => {
+                const img = obj.back ? createBackImg() : createTileElement(obj.tile);
+                meldGroup.appendChild(img);
+              })
+            }
+
+
+            // ----------
+            // ポン・大明槓・小明槓
+            // ----------
             // 副露宣言した相手をviewPlayerから探す
             const discarder = viewPlayers.find(
                 p => p.serverIndex === meld.fromIndex
@@ -460,14 +479,10 @@ export function updateMelds(viewPlayers, myIndex){
                 from: fromPos
             });
 
-            const meldGroup = document.createElement("div");
-            meldGroup.className = "meld-group";
+
             renderTiles.forEach(obj => {
 
-                // back: trueの牌（暗槓の両端の牌）はback.pngで描画、それ以外はそのまま
-                const img = obj.back ? createBackImg() : createTileElement(obj.tile);
-
-                // sidways: trueの牌（副露宣言した牌）は横向きにする
+                // sidways: true の牌（副露宣言した牌）は横向きにする
                 if(obj.sideways){
                     const tileHeight = 60 * 0.7;  // 牌の高さ
                     const tileWidth = 40 * 0.7;   // 牌の幅
@@ -497,7 +512,7 @@ export function updateMelds(viewPlayers, myIndex){
 
                 meldGroup.appendChild(img);
 
-                // 小明槓では横向きの牌の上に宣言牌を横向きにして重ねる
+                // 小明槓では既存の面子の横向きの牌の上に宣言牌を横向きにして重ねる
                 if(obj.stacked){
 
                     const stackedImg = createTileElement(obj.stacked.tile);
