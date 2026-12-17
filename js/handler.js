@@ -105,7 +105,7 @@ export function handleKan(game, playerIndex, payload = null){
     }
 
 
-    // 暗槓
+    // 暗槓・小明槓
     if(game.state === "Discard" && game.turn === playerIndex){
 
         const actions = game.availableActionsByPlayer?.[playerIndex];
@@ -118,6 +118,7 @@ export function handleKan(game, playerIndex, payload = null){
         // アクションを消去
         game.availableActionsByPlayer[playerIndex] = {};
 
+        // カンの種類から分岐
         let executed = false;
         if(selected.type === "ankan"){
             executed = onAnkan(game, playerIndex, selected.tile);
@@ -125,6 +126,7 @@ export function handleKan(game, playerIndex, payload = null){
             executed = onShominkan(game, playerIndex, selected.tile);
         }
 
+        // 更新する
         if(executed){
             game.broadcastGameState();
             game.step();

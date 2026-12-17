@@ -59,6 +59,14 @@ export function onCancelRiichi(game, playerIndex = 0){
 // ポン
 // -------------------------
 export function onPon(game, playerIndex, tile) {
+
+  //
+  //  相手の捨て牌から刻子（明刻）を作る
+  //
+  //
+  //  ・副露者のターンになり、Discardステートへ移行
+  //
+
   const p = game.players[playerIndex];
 
   // 副露元のプレイヤーと捨て牌情報を取得
@@ -81,12 +89,12 @@ export function onPon(game, playerIndex, tile) {
 
   game.sortHand(playerIndex);
 
-  // フラグを消去
+  // 門前の放棄・一巡限定役のフラグを消去
   p.isMenzen = false;
   game.isFirstTurn = false;
   game.clearIppatsu();
 
-  // 副露宣言者のターンのDiscardまでスキップする
+  // 副露者のターンのDiscardまでスキップする
   game.turn = playerIndex;
   game.state = "Discard";
 
@@ -105,6 +113,18 @@ export function onKan(game){
 // 暗槓
 // -------------------------
 export function onAnkan(game, playerIndex, tile) {
+
+  //
+  //  手牌に同種の牌を4枚揃えて槓子にする
+  //
+  //
+  //  ・自分のターン（Discardステート）での副露
+  //
+  //  ・嶺上牌をツモり、CheckDiscardTileステートに移行（嶺上開花などの判定のため）
+  //
+  //  ・カンドラは即乗り（カンした瞬間にめくる）
+  //
+
   const p = game.players[playerIndex];
 
   // 手牌から4枚抜く
@@ -122,13 +142,31 @@ export function onAnkan(game, playerIndex, tile) {
     tiles: [tile, tile, tile, tile]
   });
 
+  // カン情報を記録
+  game.totalKanCount++;
+  game.calledKanPlayers.add(playerIndex);
+
+  // カンドラをめくる
   p.kanCount++;
   addKanDora(game);
 
-  game.canDoubleRiichi = false;
+  // 一巡限定役のフラグを消去
+  game.isFirstTurn = false;
   game.clearIppatsu();
 
-  game.state = "Draw";
+  // 嶺上牌から1枚ツモる
+  if(game.rinshan.length > 0){
+    const rinshanTile = game.rinshan.pop();
+    p.draw(rinshanTile);
+    p.pendingDraw = rinshanTile;
+  }
+
+  game.sortHand(playerIndex);
+
+  // 嶺上牌を加えた手牌で可能アクションを判定する
+  game.state = "CheckDrawTile";
+
+  return true;
 
 }
 
@@ -136,6 +174,18 @@ export function onAnkan(game, playerIndex, tile) {
 // 大明槓
 // -------------------------
 export function onDaiminkan(game, playerIndex, tile) {
+
+  //
+  //  相手の捨て牌を用いて槓子を作る
+  //
+  //
+  //  ・副露者のターンに切り替わる
+  //
+  //  ・嶺上牌をツモり、CheckDiscardTileステートに移行
+  //
+  //  ・カンドラは後乗り（打牌成立後、またはその捨て牌が副露された瞬間）
+  //
+
   const p = game.players[playerIndex];
 
   // 副露元のプレイヤーと捨て牌情報を取得
@@ -155,21 +205,33 @@ export function onDaiminkan(game, playerIndex, tile) {
     fromIndex: discarderIndex
   });
 
-  game.sortHand(playerIndex);
 
-  // フラグを消去
+  // カン情報を記録
+  game.totalKanCount++;
+  game.calledKanPlayers.add(playerIndex);
+
+  // 門前を放棄・一巡限定役のフラグを消去
   p.isMenzen = false;
   game.isFirstTurn = false;
   game.clearIppatsu();
 
-
-  addKanDora(game);
-
-  game.canDoubleRiichi = false;
-  game.clearIppatsu();
-
+  // 副露者のターンにする
   game.turn = playerIndex;
-  game.state = "Draw";
+
+  // 嶺上牌から1枚ツモる
+  if (game.rinshan.length > 0) {
+    const rinshanTile = game.rinshan.pop();
+    p.draw(rinshanTile);
+    p.pendingDraw = rinshanTile;
+  }
+
+  // カンドラをめくるフラグをセットする
+  game.pendingKanDora = true;
+
+  // アクション判定
+  game.state = "CheckDrawTile";
+
+  return true;
 
 }
 
@@ -177,6 +239,18 @@ export function onDaiminkan(game, playerIndex, tile) {
 // 小明槓
 // -------------------------
 export function onShominkan(game, playerIndex, tile) {
+
+    //
+    //  ポン済みの面子と同種の所持牌で槓子を作る
+    //
+    //
+    //  ・自分のターンでの副露
+    //
+    //  ・嶺上牌をツモり、CheckDiscardTileステートに移行
+    //
+    //  ・カンドラは後乗り
+    //
+  
     const p = game.players[playerIndex];
 
     // 既存のポン面子を探す
@@ -186,21 +260,36 @@ export function onShominkan(game, playerIndex, tile) {
     const idx = p.hand.findIndex(t => sameTile(t, tile));
     p.hand.splice(idx, 1);
 
-    // ポン → 加槓に変換
+    // ポンだった面子を小明槓に変更
     meld.type = "shominkan";
     meld.tiles.push(tile);
 
-    // from はポン時のものをそのまま使う
-    // meld.from は既に入っているので変更不要
 
-    p.kanCount++;
+    // カン情報を記録
+    game.totalKanCount++;
+    game.calledKanPlayers.add(playerIndex);
 
-    addKanDora(game);
-
-    game.canDoubleRiichi = false;
+    // 一巡限定役のフラグを消去
+    game.isFirstTurn = false;
     game.clearIppatsu();
 
-    game.state = "Draw";
+    // 副露者のターンにする
+    game.turn = playerIndex;
+
+    // 嶺上牌から1枚ツモる
+    if (game.rinshan.length > 0) {
+      const rinshanTile = game.rinshan.pop();
+      p.draw(rinshanTile);
+      p.pendingDraw = rinshanTile;
+    }
+
+    // カンドラをめくるフラグをセットする
+    game.pendingKanDora = true;
+
+    // アクション判定
+    game.state = "CheckDiscardTile";
+
+    return true;
 
   }
 
@@ -228,7 +317,7 @@ export function onNorth(game, playerIndex = 0) {
   }
 
     // 一発と副露が入らない条件を無効にする
-    game.canDoubleRiichi = false;
+    game.isFirstTurn = false;
     game.clearIppatsu();
 
     game.state = "CheckDrawTile";
@@ -413,6 +502,15 @@ export function canCallForOpponent(game, playerIndex){
   result.canPon = matchedCount >= 2;
   result.canDaiminkan = matchedCount >= 3;
 
+  // 5回目のカンはできない
+  //
+  //  ・これがtrueになるのは、単一プレイヤーが4回カンした場合である
+  //  　（複数プレイヤーで4回のカンを行うと四槓散了になるため）
+  //
+  if(game.totalKanCount >= 4){
+    result.canDaiminkan = false;
+  }
+
   if(result.canPon || result.canDaiminkan){
     result.tile = tile;
   }
@@ -478,7 +576,14 @@ export function canCallForMe(game, playerIndex){
     }
   }
 
+  // 候補牌があるならカンが可能
   result.canKan = result.candidates.length > 0;
+
+  // 5回目のカンはできない
+  if(game.totalKanCount >= 4){
+    result.canKan = false;
+  }
+
   console.log(`%c[canCallForMe] プレイヤー${playerIndex}: ${result.canKan ? `カン可能\n宣言牌: ${result.candidates}` : "カンできない"}`, "color: #4b88c2;");
   return result;
 
@@ -487,41 +592,6 @@ export function canCallForMe(game, playerIndex){
 
 
 /*
-// ポン
-export function canPon(game, playerIndex) {
-  if(game.state !== "WaitCall"){
-    console.log("%c[Reject: canPon] ポンできるタイミングではない", "color: #e44848;");
-    return false;
-  }
-
-  const p = game.players[playerIndex];
-
-  if(!p){
-    console.log(`%c[Reject: canPon] プレイヤーが存在しない: プレイヤー${playerIndex}`, "color: #e44848;");
-    return false;
-  }
-
-  const pending = p.pendingDiscard;
-  
-  if(!pending){
-    console.log("%c[Reject: canPon] 捨て牌情報がセットされていない", "color: #e44848;");
-    return false;
-  }
-
-  // ターンプレイヤーなら先の処理を行わない
-  if(pending.discarder === playerIndex){
-    console.log(`[canPon] プレイヤー${playerIndex}: 自分のターンである`, "color: #4b88c2;");
-    return false;
-  }
-
-  // 捨て牌と同種の牌が手牌に2枚以上あるならポンできる
-  const count = p.hand.filter(t => sameTile(t, pending.discardTile));
-  console.log(`%c[canPon] 捨て牌: ${JSON.stringify(pending.discardTile)}\nプレイヤー${playerIndex}の手牌に${count}枚ある`, "color: #4b88c2;");
-
-  return count >= 2;
-}
-
-
 // カン
 export function canKan(game, playerIndex) {
 

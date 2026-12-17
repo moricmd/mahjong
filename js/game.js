@@ -34,7 +34,7 @@ export class Game {
         this.honba = 0;
         this.kyotaku = 0;
 
-        this.isFirstTurn = true;  // 天和・地和・ダブル立直の成立フラグ
+        this.isFirstTurn = true;  // 天和・地和・ダブル立直（一巡限定役）の成立フラグ
                                   // （初期値はtrue、副露が行われるまたは2巡目が回ってきたらfalseにする）
 
         this.wall = [];
@@ -50,6 +50,15 @@ export class Game {
         this.lastDiscarder = null;
 
         this.callResponses = {};
+
+        this.calledKanPlayers = new Set();  // カンをしたプレイヤーの名簿
+        this.totalKanCount = 0;             // カンされた回数
+
+        this.pendingKanDora = false;        // 明槓時にめくるカンドラのフラグ
+                                            //
+                                            // ・明槓ではカンドラをめくるタイミングが打牌成立時・直後の打牌に対しての副露成立時となるため
+                                            // 　明槓直後の打牌であるかを記録するプロパティを設ける 
+                                            //
 
         this.lastWinResult = null;
 
@@ -348,7 +357,7 @@ export class Game {
 
         this.turnCount++;
 
-        // 保留: 2巡目に特別役の成立フラグを消す
+        // 保留: 2巡目に一巡限定役の成立フラグを消す
         if(this.turnCount > this.players.length){
             this.isFirstTurn = false;
         }
@@ -685,6 +694,9 @@ export class Game {
         //  ・ロン、ポン、大明槓  を宣言可能
         //  ・複数のプレイヤーから同時にアクションがある場合、応答の種類による優先順位に沿って処理する
         //
+        //  ・カンドラは副露者の打牌成立時、またはその捨て牌による副露の成立時にめくる
+        //
+        //
         
         // 表示できるアクションボタンがあるか判定
         const hasAnyAction = Object.values(this.availableActionsByPlayer ?? {}).some(
@@ -693,6 +705,12 @@ export class Game {
 
         // 表示できる人がいなければNextTurnへ
         if(!hasAnyAction){
+
+            // カンドラのフラグがあるならめくる（副露者の打牌成立時）
+            if(this.pendingKanDora){
+                addKanDora(this);
+                this.pendingKanDora = false;
+            }
             this.state = "NextTurn";
             this.step();
             return;
@@ -739,6 +757,8 @@ export class Game {
         //  ・ロンと ポン / 大明槓 が同時に宣言された場合、ロンのみが有効となる
         //  ・スキップはロンやポン・大明槓を拒否するためのアクションとなるため、いずれかの応答が必ず発生する
         //
+        //  ・カンドラのフラグがある（カン宣言者の最初の捨て牌による副露）ならポン・大明槓の際にめくる
+        //
 
         // 全員の応答結果を取得
         const responses = this.callResponses;
@@ -747,7 +767,9 @@ export class Game {
         this.callResponses = {};
         this.availableActionsByPlayer = {};
 
-        // ロン宣言者を放銃者から反時計回りに抽出
+        // ----------
+        // ロン
+        // ----------
         const discarderIndex = this.lastDiscarder;
         const ronOrder = [1, 2]
             .map(offset => (discarderIndex + offset) % this.players.length)
@@ -765,7 +787,15 @@ export class Game {
         }
 
 
-        // ロン宣言者がいなければポン・カンを処理
+        // ----------
+        // ポン・大明槓（ロン宣言者がいない場合）
+        // ----------
+
+        // カンドラのフラグがあるならめくる
+        if(this.pendingKanDora){
+            addKanDora(this);
+            this.pendingKanDora = false;
+        }
         for(let i = 0; i < this.players.length; i++){
             if(responses[i] === "pon"){
 
@@ -780,7 +810,12 @@ export class Game {
 
             if(responses[i] === "kan"){
 
-                // 大明槓処理（保留）
+                // 大明槓処理
+                const result = onDaiminkan(this, i);
+                if(result){
+                    this.broadcastGameState();
+                    this.step();
+                }
                 return;
             }
         }
