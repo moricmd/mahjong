@@ -232,23 +232,32 @@ export function getMeldTilesForRender(meld) {
     if(meld.type === "pon"){
 
         const calledTile = tiles.pop();
-        return placeCalledTile(tiles, calledTile, meld.from);
+        return {
+            meld: placeCalledTile(tiles, calledTile, meld.from),
+            type: "pon"
+        };
     }
 
     if(meld.type === "daiminkan"){
 
         const calledTile = tiles.pop();
-        return placeCalledTile(tiles, calledTile, meld.from);
+        return {
+            meld: placeCalledTile(tiles, calledTile, meld.from),
+            type: "daiminkan"
+        };
     }
 
     if(meld.type === "ankan"){
 
-        return [
-            { tile: tiles[0], sideways: false, back: true },
-            { tile: tiles[1], sideways: false, back: false },
-            { tile: tiles[2], sideways: false, back: false },
-            { tile: tiles[3], sideways: false, back: true },
-        ];
+        return {
+            meld: [
+                { tile: tiles[0], sideways: false, back: true },
+                { tile: tiles[1], sideways: false, back: false },
+                { tile: tiles[2], sideways: false, back: false },
+                { tile: tiles[3], sideways: false, back: true },
+            ],
+            type: "ankan"
+        };
     }
 
     if(meld.type === "shominkan"){
@@ -257,19 +266,45 @@ export function getMeldTilesForRender(meld) {
         const addedTile = tiles[3];
         const baseItems = placeCalledTile(baseTiles.slice(0, 2), baseTiles[2], meld.from);
 
-        return baseItems.map(item => 
-            item.sideways
-                ? {
-                    ...item,
-                    stacked: {
-                        tile: addedTile,
-                        sideways: true
-                    }
-                  }
-                : item
-        );
-    }
+        // ポン面子から sideways: true である牌を取得
+        const sidewaysIndex = baseItems.findIndex(item => item.sideways);
+        const sidewaysItem = baseItems[sidewaysIndex];                               // sidewaysの牌
+        const otherItems = baseItems.filter((_, index) => index !== sidewaysIndex);  // sidewaysでない牌たち
 
+        const shominkanItems = [];
+        let otherCursor = 0;
+
+        for(let i = 0; i < baseItems.length; i++){
+
+            //
+            //  取得した明刻から横向きの牌（sideways）を取得し、そのインデックスと同じ位置に
+            //  sideways牌と宣言牌をまとめた配列に置き換えた配列を作る
+            //
+            //
+            //  meld: [ tile ][ tile(sideways) ][ tile ]
+            //
+            //
+            //  → [ tile ][ [ 宣言牌 ][ tile(sideways) ] ][ tile ]
+            //
+
+            if(i === sidewaysIndex){
+                shominkanItems.push([
+                    { tile: addedTile, sideways: true },
+                    sidewaysItem
+                ]);
+
+            } else {
+                shominkanItems.push(otherItems[otherCursor]);
+                otherCursor++;
+            }
+        }
+
+        return {
+            meld: shominkanItems,
+            type: "shominkan"
+        };
+
+    }
 }
 
 const CLOCKWISE = ["bottom", "left", "top", "right"];          // 時計回りのpositionの並び順
@@ -436,53 +471,155 @@ export function updateMelds(viewPlayers, myIndex){
                 : `opponent${p.relativeIndex}-melds`;
 
         const area = document.getElementById(areaId);
-
-        // 副露者以外は弾く
-        //if(p.serverIndex !== myIndex) return;
     
         // 描画前に初期化する
         area.classList.remove("meld-top", "meld-right", "meld-bottom", "meld-left");
         area.classList.add(`meld-${p.position}`);
-        area.innerHTML = "";
 
-        p.melds.forEach(meld => {
-            const meldGroup = document.createElement("div");
-            meldGroup.className = "meld-group";
+        // 面子のスロットを作る（副露は一人4回までできるためスロットは4つ）
+        if(area.children.length === 0){
+            for(let s = 0; s < 4; s++){
+                const slot = document.createElement("div");
+                area.appendChild(slot);
+            }
+        }
+
+        // 牌画像の描画サイズに関連する変数
+        // 副露面子は元の牌画像の70%の大きさで描画
+        const tileHeight = 60 * 0.7;  // 牌の高さ
+        const tileWidth = 40 * 0.7;   // 牌の幅
+        const offset = (tileHeight / 2) - (tileWidth / 2);  // rotateで生まれる高さのずれ
+
+        p.melds.forEach((meld, index) => {
+
+            // 
+            //  副露面子は右から詰める
+            //
+            //
+            //  ・area は各プレイヤーの副露エリア要素
+            //  ・slotは面子を入れる箱であり、1人につき4回まで副露できることから4つ設ける
+            //  ・meldGroupは面子（牌オブジェクトまとまり）で、描画の情報を含む
+            //
+            //
+            //  area: [slot]
+            //  slot: [meldGroup(3)][meldGroup(2)][meldGroup(1)][meldGroup(0)]
+            //  meldGroup: 牌オブジェクトの配列
+            //
+            //  ・meldGroupをslotの右から順に追加する
+            //
+
+            const slotIndex = 3 - index;
+
+            const slot = area.children[slotIndex];
+            const existingGroup = slot.querySelector(".meld-group");  // 描画済みの面子
+
+
 
             // ----------
             // 暗槓
             // ----------
             if(meld.type === "ankan"){
-              const renderTiles = getMeldTilesForRender(meld);
 
-              // 両端をback.pngで描画する
-              renderTiles.forEach(obj => {
-                const img = obj.back ? createBackImg() : createTileElement(obj.tile);
-                meldGroup.appendChild(img);
-              })
+                // 牌の描画情報を取得する
+                const { melds: renderTiles } = getMeldTilesForRender(meld);
+
+                // 面子のラッパー要素を用意
+                const meldGroup = document.createElement("div");
+                meldGroup.className = "meld-group";
+
+                // backプロパティがtrueの牌（両端の牌）はback.png で描画
+                renderTiles.forEach(obj => {
+                    const img = obj.back ? createBackImg() : createTileElement(obj.tile);
+                    meldGroup.appendChild(img);
+                });
+
+                // slotに追加する
+                slot.appendChild(meldGroup);
+                return;
             }
 
 
             // ----------
             // ポン・大明槓・小明槓
             // ----------
-            // 副露宣言した相手をviewPlayerから探す
+            // 打牌者をviewPlayerから探す
             const discarder = viewPlayers.find(
                 p => p.serverIndex === meld.fromIndex
             );
 
+            // 打牌者のpositionを取得する
             const fromPos = getMeldFrom(p.position, discarder.position);
             console.log("副露者: ", p.wind, "鳴かれたプレイヤー: ", discarder.wind, "from: ", fromPos);
 
-            const renderTiles = getMeldTilesForRender({
+            const { meld: renderTiles, type } = getMeldTilesForRender({
                 ...meld,
                 from: fromPos
             });
 
+            // 小明槓の場合
+            if(type === "shominkan"){
+
+                // 横向きにする牌のペアを取得
+                const stackPair = renderTiles.find(obj => Array.isArray(obj));  // ペアの配列を取得
+                const addedTile = stackPair[0].tile;                            // 宣言牌
+
+                const targetKey = `${addedTile.suit}-${addedTile.value}`;
+
+                // 宣言牌と同じ牌種の明刻を取得
+                const ponGroup = area.querySelector(
+                    `.meld-group.pon-meld[data-meld-tile="${targetKey}"]`
+                );
+
+                // 明刻の横向きの牌を取得
+                const ponSidewaysIndex = renderTiles.find(obj => obj.sideways);
+                const ponSidewaysImg = renderTiles[ponSidewaysIndex];
+
+                // 要素を消してから槓子として書き換える
+                ponGroup.innerHTML = "";
+                renderTiles.forEach(obj => {
+
+                    if(Array.isArray(obj)){
+
+                        const stackBox = document.createElement("div");
+                        
+                    }
+
+                })
+
+
+            }
+
+            if(existingGroup) return;
+
+            const meldGroup = document.createElement("div");
+            meldGroup.className = "meld-group";
+
+            // ポンの場合
+            if(type === "pon"){
+
+                // 小明槓時に面子を特定できるように、情報をセットする
+                meldGroup.classList.add("pon-meld");
+                const baseTile = meld.tiles[0];
+                if(baseTile){
+
+                    //
+                    //  dataset.meldTile を指定すると、HTML要素に data-meld-tile プロパティが追加される
+                    //
+                    //
+                    //  ・小明槓時には、これにより宣言牌と牌種の等しい明刻を取得する
+                    //
+                    //  ・1mの明刻の場合、suit = "man", value = 1 となるから
+                    //  　<div class="meld-group pon-meld" data-meld-tile="man-1"></div> になる
+                    //
+
+                    meldGroup.dataset.meldTile = `${baseTile.suit}-${baseTile.value}`;
+                }
+            }
+
 
             renderTiles.forEach(obj => {
 
-                // sidways: true の牌（副露宣言した牌）は横向きにする
+                // sideways: true の牌（副露宣言した牌）は横向きにする
                 if(obj.sideways){
                     const tileHeight = 60 * 0.7;  // 牌の高さ
                     const tileWidth = 40 * 0.7;   // 牌の幅
