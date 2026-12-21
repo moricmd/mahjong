@@ -2,7 +2,6 @@
 
 import { tileToImage } from "./tiles.js";
 import { sameTile, getSeatPosition } from "./rules.js";
-import { createElement } from "react";
 
 
 // ----------
