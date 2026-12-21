@@ -1111,8 +1111,8 @@ presetHand(index = 0) {
         { suit: "sou", value: 7, red: false },
         { suit: "sou", value: 8, red: false },
         { suit: "sou", value: 9, red: false },
-        { suit: "wind", value: 1, red: false },
-        { suit: "wind", value: 1, red: false },
+        { suit: "dragon", value: 1, red: false },
+        { suit: "dragon", value: 1, red: false },
         { suit: "dragon", value: 1, red: false },
         { suit: "dragon", value: 1, red: false },
     ];
