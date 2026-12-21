@@ -2,6 +2,7 @@
 
 import { tileToImage } from "./tiles.js";
 import { sameTile, getSeatPosition } from "./rules.js";
+import { createElement } from "react";
 
 
 // ----------
@@ -464,6 +465,21 @@ function getMeldFrom(callerPos, discarderPos) {
 
 export function updateMelds(viewPlayers, myIndex){
 
+
+    // 牌画像の描画サイズに関連する変数
+    // 副露面子は元の牌画像の70%の大きさで描画
+    const tileHeight = 60 * 0.7;  // 牌の高さ（42px）
+    const tileWidth = 40 * 0.7;   // 牌の幅（28px）
+    const offset = (tileHeight / 2) - (tileWidth / 2);  // rotateで生まれる高さのずれ
+
+    //
+    //  要素の中心で90度rotateさせたとき、牌の高さは tileHeight  →  tileWidth になって短くなるため、
+    //  それぞれの値を半分にしたものの差(offset)だけ上に浮く
+    //
+    //  ・y軸方向にoffset分だけずらしてほかの牌との下端の位置を合わせる
+    //
+
+
     viewPlayers.forEach(p => {
         const areaId = 
             p.position === "bottom"
@@ -483,12 +499,6 @@ export function updateMelds(viewPlayers, myIndex){
                 area.appendChild(slot);
             }
         }
-
-        // 牌画像の描画サイズに関連する変数
-        // 副露面子は元の牌画像の70%の大きさで描画
-        const tileHeight = 60 * 0.7;  // 牌の高さ
-        const tileWidth = 40 * 0.7;   // 牌の幅
-        const offset = (tileHeight / 2) - (tileWidth / 2);  // rotateで生まれる高さのずれ
 
         p.melds.forEach((meld, index) => {
 
@@ -520,8 +530,10 @@ export function updateMelds(viewPlayers, myIndex){
             // ----------
             if(meld.type === "ankan"){
 
+                if(existingGroup) return;
+
                 // 牌の描画情報を取得する
-                const { melds: renderTiles } = getMeldTilesForRender(meld);
+                const { meld: renderTiles } = getMeldTilesForRender(meld);
 
                 // 面子のラッパー要素を用意
                 const meldGroup = document.createElement("div");
@@ -532,6 +544,8 @@ export function updateMelds(viewPlayers, myIndex){
                     const img = obj.back ? createBackImg() : createTileElement(obj.tile);
                     meldGroup.appendChild(img);
                 });
+
+                meldGroup.classList.add("kan-meld", "ankan");
 
                 // slotに追加する
                 slot.appendChild(meldGroup);
@@ -544,7 +558,7 @@ export function updateMelds(viewPlayers, myIndex){
             // ----------
             // 打牌者をviewPlayerから探す
             const discarder = viewPlayers.find(
-                p => p.serverIndex === meld.fromIndex
+                vp => vp.serverIndex === meld.fromIndex
             );
 
             // 打牌者のpositionを取得する
@@ -570,22 +584,94 @@ export function updateMelds(viewPlayers, myIndex){
                     `.meld-group.pon-meld[data-meld-tile="${targetKey}"]`
                 );
 
-                // 明刻の横向きの牌を取得
-                const ponSidewaysIndex = renderTiles.find(obj => obj.sideways);
-                const ponSidewaysImg = renderTiles[ponSidewaysIndex];
-
                 // 要素を消してから槓子として書き換える
                 ponGroup.innerHTML = "";
                 renderTiles.forEach(obj => {
 
+                    // 要素が配列（宣言牌とsideways牌のペア）の場合
                     if(Array.isArray(obj)){
 
                         const stackBox = document.createElement("div");
+                        stackBox.style.display = "inline-flex";
+                        stackBox.style.flexDirection = "column";
+                        stackBox.style.alignItems= "center";
+
+                        // rotateした際の隣の牌へのめりこみを解消
+                        switch(fromPos){
+
+                            //
+                            //  牌サイズ 60 × 40 の 70%  →  42 × 28
+                            //
+                            //  rotateすると20pxのスペースに42pxが入るので左右に 7px ずつめりこむ
+                            //
+
+                            case "left":
+
+                                //
+                                //  [ stackBox ] [ tile ][ tile ]
+                                //
+                                //  
+                                //  右隣の牌にめりこむ → 右にmarginを設ける
+                                //
+
+                                stackBox.style.marginRight = "7px";
+                                break;
+
+
+                            case "top":
+
+                                //
+                                //  [ tile ] [ stackBox ] [ tile ]
+                                //
+                                //  
+                                //  両隣の牌にめりこむ → 左右にmarginを設ける
+                                //
+
+                                stackBox.style.margin = "0 7px";
+                                break;
+
+
+                            case "right":
+
+                                //
+                                //  [ tile ][ tile ] [ stackBox ]
+                                //
+                                //  
+                                //  左の牌にめりこむ → 左にmarginを設ける
+                                //
+
+                                stackBox.style.marginLeft = "7px"; 
+                                break;                               
+                            
+                        }
+
+                        obj.forEach(innerObj => {
+                            const img = createTileElement(innerObj.tile);
+
+                            // sideways牌にtransformをつける
+                            if(innerObj.sideways){
+                                img.style.transform = `translate(0, ${offset}px) rotate(-90deg)`;
+                            }
+
+                            stackBox.appendChild(img);
+
+                        });
+
+                        ponGroup.appendChild(stackBox);
                         
+                    // それ以外の牌は通常通りに描画
+                    } else {
+                        const img = createTileElement(obj.tile);
+                        ponGroup.appendChild(img);
                     }
+                });
 
-                })
+                // ポン面子からカン面子に変更
+                ponGroup.classList.remove("pon-meld");
+                ponGroup.classList.add("kan-meld", "shominkan");
+                meld.type = "shominkan";
 
+                return;
 
             }
 
@@ -616,50 +702,45 @@ export function updateMelds(viewPlayers, myIndex){
                 }
             }
 
+            if(type === "daiminkan"){
+
+                meldGroup.classList.add("kan-meld", "daiminkan");
+            }
+
 
             renderTiles.forEach(obj => {
 
-                // sideways: true の牌（副露宣言した牌）は横向きにする
-                if(obj.sideways){
-                    const tileHeight = 60 * 0.7;  // 牌の高さ
-                    const tileWidth = 40 * 0.7;   // 牌の幅
+                const img = createTileElement(obj.tile);
 
-                    // y軸方向にはoffsetだけ不足し、x軸方向にはoffsetだけめり込む
-                    const offset = (tileHeight / 2) - (tileWidth / 2);
+                if(img.sideways){
 
-                    // y軸方向にずらす
-                    img.style.transform = `translate(0, ${offset}px) rotate(-90deg)`;
-
-                    // x軸方向には副露先によってずらす向きを決める
                     switch(fromPos){
 
-                        case "left":
-                            img.style.marginRight = "7px";
-                            break;
+                            case "left":
 
-                        case "right":
-                            img.style.marginLeft = "7px";
-                            break;
-                        
-                        case "top":
-                            img.style.margin = "0 7px";
-                            break;
+                                img.style.marginRight = "7px";
+                                break;
+
+
+                            case "top":
+
+                                img.style.margin = "0 7px";
+                                break;
+
+                            case "right":
+
+                                img.style.marginLeft = "7px"; 
+                                break;                               
+                            
                     }
+
+                    img.style.transform = `translate(0, ${offset}px) rotate(-90deg)`;
                 }
 
                 meldGroup.appendChild(img);
-
-                // 小明槓では既存の面子の横向きの牌の上に宣言牌を横向きにして重ねる
-                if(obj.stacked){
-
-                    const stackedImg = createTileElement(obj.stacked.tile);
-                    stackedImg.style.transform = "rotate(-90deg)";
-                    stackedImg.classList.add("shominkan-stacked");
-                    meldGroup.appendChild(stackedImg);
-                }
-
             });
-            area.appendChild(meldGroup);
+
+            slot.appendChild(meldGroup);
         });
     });
 }
