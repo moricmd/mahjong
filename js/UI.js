@@ -342,86 +342,7 @@ if (occupiedPositions.has(preferredPos)) {
   return preferredPos;
 }
 
-// ----------
-// 副露者からみた打牌者のpositionを取得する
-// ----------
-/*
-function getRelativeFrom(callerWind, targetWind, players = []){
 
-    //
-    //  bottom, right, topの場合はleft, bottom, left, topの場合はrightを参照しないように
-    //  する必要がある
-    //
-    //  ・rightが存在しない場合に備えて、rightから反時計回りに次のプレイヤー（top）を探す
-    //  ・leftは時計回りに次のプレイヤー（top）を探す
-    //
-
-    const nextWind = (callerWind % 3) + 1;        // 下家
-    const prevWind = ((callerWind + 1) % 3) + 1;  // 上家
-
-    let rawFrom = "top";
-    if(targetWind === prevWind){
-      rawFrom = "left";
-    } else if(targetWind === nextWind){
-      rawFrom = "right";
-    }
-
-    // 実際にプレイヤーがいるpositionを集合にする
-    const occupiedPositions = new Set(
-      players.map(p => p.position).filter(Boolean)
-    );
-
-    if(occupiedPositions.size === 0){
-      return rawFrom;
-    }
-
-    // rightがあるか存在確認してから返す
-    if(rawFrom === "right"){
-      return findExistingPosition("right", occupiedPositions, COUNTER_CLOCKWISE);
-    }
-    // leftがあるか存在確認して返す
-    if(rawFrom === "left"){
-      return findExistingPosition("left", occupiedPositions, CLOCKWISE);
-    }
-
-    return rawFrom;
-}
-    *//*
-function getRelativeFrom(callerWind, targetWind, players = [], discarder = null) {
-  const nextWind = (callerWind % 3) + 1;        // 下家
-  const prevWind = ((callerWind + 1) % 3) + 1;  // 上家
-
-  let rawFrom = "top";
-  let searchOrder = CLOCKWISE;
-
-  if (targetWind === prevWind) {
-    rawFrom = "left";
-    searchOrder = COUNTER_CLOCKWISE; // 上家側は反時計回りに探す
-  } else if (targetWind === nextWind) {
-    rawFrom = "right";
-    searchOrder = CLOCKWISE;         // 下家側は時計回りに探す
-  }
-
-  const occupiedPositions = new Set(
-    players.map(p => p.position).filter(Boolean)
-  );
-
-  if (occupiedPositions.size === 0) {
-    return rawFrom;
-  }
-
-  // 鳴かれた相手の実際の画面positionが分かっていて、それが存在すればそれを優先
-  if (discarder?.position && occupiedPositions.has(discarder.position)) {
-    return findExistingPosition(discarder.position, occupiedPositions, searchOrder);
-  }
-
-  if (rawFrom === "right" || rawFrom === "left") {
-    return findExistingPosition(rawFrom, occupiedPositions, searchOrder);
-  }
-
-  return rawFrom;
-}
-  */
 function getMeldFrom(callerPos, discarderPos) {
   // 自分の捨て牌が副露された場合（鳴かれた人が bottom）
   if (discarderPos === "bottom") {
@@ -711,7 +632,7 @@ export function updateMelds(viewPlayers, myIndex){
 
                 const img = createTileElement(obj.tile);
 
-                if(img.sideways){
+                if(obj.sideways){
 
                     switch(fromPos){
 
