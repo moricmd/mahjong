@@ -270,6 +270,7 @@ function sendClickedButtonInfo(socket, state, type){
 
     case "kan":
       console.log(`%c[ClickedActionButton] プレイヤー${playerIndex}: カンボタンが押された`, "color: #7a0808;");
+      console.log("カン情報: ", JSON.stringify(state.availableActions.kanCandidates));
       socket.emit("playerKan",{
         candidates: state.availableActions?.kanCandidates ?? []
       });
