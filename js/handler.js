@@ -113,7 +113,7 @@ export function handleKan(game, playerIndex, payload = null){
 
         // 保留: 暗槓と小明槓が同時に可能な場合にどちらかを選択させる
         // 現時点では片方のみとする
-        const selected = payload?.candidates ?? candidates[0];
+        const selected = payload?.candidate;
 
         // アクションを消去
         game.availableActionsByPlayer[playerIndex] = {};

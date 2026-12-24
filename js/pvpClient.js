@@ -270,19 +270,28 @@ function sendClickedButtonInfo(socket, state, type){
 
     case "kan":
       console.log(`%c[ClickedActionButton] プレイヤー${playerIndex}: カンボタンが押された`, "color: #7a0808;");
-      console.log("カン情報: ", JSON.stringify(state.availableActions.kanCandidates));
+
+      const candidates = state.availableActions?.kanCandidates ?? [];
+      if(candidates.length === 0){
+          console.log("%c[Reject: sendClickedButtonInfo(kan)] カン候補が存在しない", "color: #e44848;");
+          return;
+      }
+
+      const selectedIndex = 0;
+      const selectedCandidates = candidates[selectedIndex ?? 0];
+      console.log("カン情報: ", JSON.stringify(selectedCandidates));
       socket.emit("playerKan",{
-        candidates: state.availableActions?.kanCandidates ?? []
+        candidates: selectedCandidates
       });
       break;
 
     case "north":
-      console.log(`[ClickedActionButton] プレイヤー${playerIndex}: 北抜きボタンが押された`, "color: #7a0808;");
+      console.log(`%c[ClickedActionButton] プレイヤー${playerIndex}: 北抜きボタンが押された`, "color: #7a0808;");
       socket.emit("playerNorth");
       break;
 
     case "skip":
-      console.log(`[ClickedActionButton] プレイヤー${playerIndex}: スキップボタンが押された`, "color: #7a0808;");
+      console.log(`%c[ClickedActionButton] プレイヤー${playerIndex}: スキップボタンが押された`, "color: #7a0808;");
       socket.emit("playerSkip");
       break;
 
