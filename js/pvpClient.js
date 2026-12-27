@@ -5,6 +5,7 @@ import {
   renderPlayerHand,
   renderOpponentHand,
   renderDiscards,
+  renderDoraIndicators,
   updateTableInfo,
   updateTurnIndicator,
   updateMelds,
@@ -368,6 +369,9 @@ function renderGameState(socket, state, viewPlayers, autoSort) {
 
   // 積み棒と供託の表示の更新
   updateCounterArea(state);
+
+  // ドラ表示牌の描画・更新
+  renderDoraIndicators(state.doraIndicators ?? [], state.openDoraCount);
 
   // ターン表示とレイアウト更新
   const relativeTurn = viewPlayers.findIndex(p => p.serverIndex === state.turn);

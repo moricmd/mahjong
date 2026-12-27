@@ -267,6 +267,8 @@ export class Game {
 
                 wallLength: this.wall.length,
                 wallIndex: this.wallIndex,
+                doraIndicators: this.doraIndicators,
+                openDoraCount: this.openDoraCount,
                 round: this.round,
                 kyoku: this.kyoku,
                 honba: this.honba,
