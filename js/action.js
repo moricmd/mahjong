@@ -463,8 +463,14 @@ export function canCallForOpponent(game, playerIndex){
   const result = {
     canPon: false,        // ポンできるか
     canDaiminkan: false,  // 大明槓できるか
-    tile: null            // 対象となる牌種
+    tile: null,           // 対象となる牌種
+    candidates: []        // 候補牌（大明槓用）
   };
+
+  //
+  //  カンでは、自分のターン中にカンできる候補が複数あった場合のため候補牌を配列でもつ形にしており、
+  //  大明槓の場合も候補牌は1つであるが候補牌を配列で渡す必要がある
+  //
 
   // CheckDiscardTile時に判定する
   if(game.state !== "CheckDiscardTile"){
@@ -513,6 +519,11 @@ export function canCallForOpponent(game, playerIndex){
 
   if(result.canPon || result.canDaiminkan){
     result.tile = tile;
+  }
+
+  // 捨て牌を大明槓候補に入れる
+  if(result.canDaiminkan){
+    result.candidates.push({ type: "Daiminkan", tile });
   }
 
   console.log(`%c[canCallForOpponent] 捨て牌: ${JSON.stringify(tile)}\nプレイヤー${playerIndex}の手牌に${matchedCount}枚ある`, "color: #4b88c2;");
@@ -588,118 +599,6 @@ export function canCallForMe(game, playerIndex){
   return result;
 
 }
-
-
-
-/*
-// カン
-export function canKan(game, playerIndex) {
-
-    const p = game.players[playerIndex];
-
-    // カン判定結果をまとめたオブジェクト
-    const result = {
-        canCallKan: false,  // カン可能か
-        candidates: []      // カン候補牌とそのタイプ
-    };
-
-    // ----------
-    // 相手のターン中のカン
-    // ----------
-    if (game.state === "WaitCall") {
-
-        // ----------
-        // 大明槓
-        // ----------
-        const pending = p.pendingDiscard;
-        if(!pending){
-            console.log("%c[Reject: canKan] 捨て牌情報がセットされていない", "color: #e44848;");
-            return result;
-        }
-
-        // ターンプレイヤーなら先の処理を行わない
-        if(pending.discarder === playerIndex){
-            console.log(`%c[canKan] （大明槓）プレイヤー${playerIndex}: 自分のターンである`, "color: #4b88c2;");
-            return result;
-        }
-
-        // 捨て牌と同種の牌が自分の手牌に何枚あるか調べる
-        const tile = pending.discardTile;
-        const count = p.hand.filter(t => sameTile(t, tile));
-        console.log(`%c[canKan] （大明槓）捨て牌: ${JSON.stringify(tile)}\nプレイヤー${playerIndex}の手牌に${count}枚ある`, "color: #4b88c2;");
-
-        // 捨て牌と同種の牌が3枚あるなら大明槓できる
-        if(count >= 3){
-            result.candidates.push({ type: "daiminkan", tile });
-        }
-
-        result.canCallKan = result.candidates.length > 0;
-
-        console.log(`%c[canKan] （大明槓）プレイヤー${playerIndex}は${ result.canCallKan ? "大明槓できる" : "大明槓できない"}`);
-        return result;
-
-
-    // ----------
-    // 自分のターン中のカン（暗槓・小明槓）
-    // ----------
-    } else {
-
-        const isMyTurn = game.turn === playerIndex && game.state === "CheckDrawTile";
-
-        if (!isMyTurn){
-            console.log(`%c[Reject: canKan] （暗槓・小明槓）プレイヤー${playerIndex}: 自分のターンではない`, "color: #e44848;");
-            return result;
-        }
-
-
-        // ----------
-        // 暗槓
-        // ----------
-        const seenAnkan = [];  // 暗槓候補牌の配列
-        for(const t of p.hand){
-
-            // 候補牌と同種の牌はこれ以上判定しない
-            if(seenAnkan.some(s => sameTile(s, t))) continue;
-
-            // 手牌に同じ種類の牌が何枚あるか調べる
-            const count = p.hand.filter(x => sameTile(x, t)).length;
-
-            // 4枚あるなら暗槓できる
-            if(count >= 4){
-                seenAnkan.push(t);
-                result.candidates.push({ type: "ankan", tile: t });
-            }
-        }
-
-
-
-        // ----------
-        // 小明槓
-        // ----------
-        for(const meld of p.melds){
-
-            // ポン以外の副露した面子は判定しない
-            if(meld.type !== "pon") continue;
-
-            // ポンした面子と同じ種類の牌が手牌に存在するか調べる
-            // （baseTileは牌の種類を比較するため面子の代表牌とする）
-            const baseTile = meld.tiles[0];
-            const matchedTile = p.hand.find(t => sameTile(t, baseTile));
-
-            // 同種の牌が存在すれば小明槓できる
-            if(matchedTile){
-                result.candidates.push({ type: "shominkan", tile: matchedTile });
-            }
-        }
-
-        result.canCallKan = result.candidates.length > 0;
-        console.log(`%c[canKan] プレイヤー${playerIndex}は${result.canCallKan ? `カンできる\n候補牌: ${JSON.stringify(result.candidates)}` : "カンできない"}`, "color: #4b88c2;");
-        return result;
-
-    }
-}
-
-*/
 
 
 // 北抜き

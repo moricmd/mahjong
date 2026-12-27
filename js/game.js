@@ -674,6 +674,7 @@ export class Game {
                 this.availableActionsByPlayer[i] ??= {};
                 this.availableActionsByPlayer[i].canPon = callData.canPon;
                 this.availableActionsByPlayer[i].canKan = callData.canDaiminkan;
+                this.availableActionsByPlayer[i].kanCandidates = callData.candidates ?? [];
                 this.availableActionsByPlayer[i].callTile = callData.tile;
             }
         }
