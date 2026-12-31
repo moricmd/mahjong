@@ -119,15 +119,17 @@ export class Game {
     // ----------
     deal(){
 
-        // 13枚ずつ配る
+
+        // ----------
+        // デバッグ: 手牌を指定する
+        // ----------
+        // 手牌を指定するプレイヤーには事前に配る
+        this.presetHand();
+
+        // 手牌の指定がないプレイヤーには山から13枚ずつ配る
         for(let i = 0; i < 13; i++){
             this.players.forEach(p => p.draw(this.wall[this.wallIndex++]));
         }
-
-        // ----------
-        // デバッグ用: 手牌の操作
-        // ----------
-        this.presetHand();
 
         this.players.forEach((_, idx) => this.sortHand(idx));
 
@@ -135,6 +137,63 @@ export class Game {
         this.step();
 
     }
+
+    // ----------
+    // デバッグ用: 手牌の作成
+    // ----------
+presetHand() {
+        const presetSpecsByPlayer = {
+            0: [
+                { suit: "pin", value: 1, red: false },
+                { suit: "pin", value: 1, red: false },
+                { suit: "pin", value: 2, red: false },
+                { suit: "pin", value: 2, red: false },
+                { suit: "pin", value: 3, red: false },
+                { suit: "pin", value: 3, red: false },
+                { suit: "sou", value: 4, red: false },
+                { suit: "sou", value: 4, red: false },
+                { suit: "sou", value: 4, red: false },
+                { suit: "dragon", value: 1, red: false },
+                { suit: "dragon", value: 1, red: false },
+                { suit: "dragon", value: 1, red: false },
+                { suit: "dragon", value: 1, red: false },
+            ],
+            1: [
+                // プレイヤー1に持たせたい牌
+            ],
+            2: [
+                // プレイヤー2に持たせたい牌
+            ],
+        };
+
+        for (let index = 0; index < this.players.length; index++) {
+            const p = this.players[index];
+            const targetSpecs = presetSpecsByPlayer[index] ?? [];
+            const pickedTiles = [];
+
+            for (const spec of targetSpecs) {
+                const foundIndex = this.wall.findIndex(
+                    (tile) =>
+                        tile &&
+                        tile.suit === spec.suit &&
+                        tile.value === spec.value &&
+                        (spec.red === undefined || tile.red === spec.red)
+                );
+
+                if (foundIndex === -1) continue;
+
+                // spliceで山から抜き出し、空いた部分のインデックスを詰める
+                const [picked] = this.wall.splice(foundIndex, 1);
+                pickedTiles.push(picked);
+            }
+
+            p.hand = pickedTiles;
+            console.log(
+                `%c[presetHand] プレイヤー${index}の手牌を山から確保（${pickedTiles.length}/${targetSpecs.length}枚）`,
+                "color: #4b88c2;"
+            );
+        }
+    }    
 
 
     startNewHand(){
@@ -1100,86 +1159,7 @@ rotatePlayerWinds() {
         this.players[i].wind = windMap[relativePos];
     }
 }
-    // ----------
-    // デバッグ用: 手牌の作成
-    // ----------
-presetHand(index = 0) {
-    const targetSpecs = [
-        { suit: "pin", value: 1, red: false },
-        { suit: "pin", value: 1, red: false },
-        { suit: "pin", value: 2, red: false },
-        { suit: "pin", value: 2, red: false },
-        { suit: "pin", value: 3, red: false },
-        { suit: "pin", value: 3, red: false },
-        { suit: "sou", value: 4, red: false },
-        { suit: "sou", value: 4, red: false },
-        { suit: "sou", value: 4, red: false },
-        { suit: "dragon", value: 1, red: false },
-        { suit: "dragon", value: 1, red: false },
-        { suit: "dragon", value: 1, red: false },
-        { suit: "dragon", value: 1, red: false },
-    ];
 
-    const p = this.players?.[index];
-    if (!p) return false;
-
-    const usedWallIndices = new Set();
-    const replacedHandIndices = new Set();
-    const nextHand = [...p.hand];
-
-    // 1. 山の未ツモ部分から取れる牌だけを探して、該当スロットを置き換える
-    for (let i = 0; i < targetSpecs.length && i < nextHand.length; i++) {
-        const spec = targetSpecs[i];
-
-        const foundIndex = this.wall.findIndex((tile, wallIdx) =>
-            wallIdx >= this.wallIndex &&
-            !usedWallIndices.has(wallIdx) &&
-            tile &&
-            tile.suit === spec.suit &&
-            tile.value === spec.value &&
-            (spec.red === undefined || tile.red === spec.red)
-        );
-
-        if (foundIndex === -1) {
-            console.log(
-                `%c[presetHand] スロット${i}の ${spec.suit}:${spec.value} は山に不足しているためそのまま残す`,
-                "color: #e44848;"
-            );
-            continue;
-        }
-
-        usedWallIndices.add(foundIndex);
-        replacedHandIndices.add(i);
-        nextHand[i] = this.wall[foundIndex];
-    }
-
-    // 2. 置き換えられた元の手牌を、未ツモの山へ戻す
-    let returnCursor = this.wallIndex;
-    for (const handIdx of replacedHandIndices) {
-        const oldTile = p.hand[handIdx];
-        while (returnCursor < this.wall.length && usedWallIndices.has(returnCursor)) {
-            returnCursor++;
-        }
-        if (returnCursor < this.wall.length) {
-            this.wall[returnCursor] = oldTile;
-            returnCursor++;
-        }
-    }
-
-    // 3. 山から抜き取った牌を除去し、更新した手牌を反映
-    this.wall = this.wall.filter((tile, wallIdx) =>
-        wallIdx < this.wallIndex || !usedWallIndices.has(wallIdx)
-    );
-    p.hand = nextHand;
-
-    this.sortHand(index);
-    console.log(
-        `%c[presetHand] プレイヤー${index}の手牌を更新（置き換え: ${replacedHandIndices.size}/${targetSpecs.length}枚）`,
-        "color: #4b88c2;"
-    );
-    return true;
-}
-    
 
     // ----------
     // デバッグ用: 次の自分のツモ牌を指定する
